@@ -2,16 +2,16 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 
-// two paragraphs: what I've done and where I'm headed, then what it taught me
+// two paragraphs: how I've grown, then what it keeps teaching me
 const STATEMENT: [text: string, cls: string][][] = [
   [
-    ["For the last few years I've built data-heavy backends and kept them fast.", ""],
-    ["Now I'm digging into how models actually run on hardware,", "acc"],
-    ["and writing about it", ""],
-    ["in public.", "serif text-[var(--bone)]"],
+    ["I've spent the last few years learning whatever the problem in front of me needed: databases, infrastructure, and now how models run on hardware.", ""],
+    ["A generalist by range,", "acc"],
+    ["a specialist at", ""],
+    ["solving problems.", "serif text-[var(--bone)]"],
   ],
   [
-    ["The biggest lesson so far: every engineering decision is a tradeoff.", ""],
+    ["The lesson that keeps coming back: every engineering decision is a tradeoff.", ""],
     ["There's no best architecture,", "acc"],
     ["only the one your system can", ""],
     ["live with.", "serif text-[var(--bone)]"],
