@@ -13,8 +13,8 @@ const VISUALS = [
     </div>
     <div className="data grid grid-cols-3 gap-3 text-[12px]"><span>BF16 · 16 bit</span><span>FP8 · 8 bit</span><span>MXFP4 · ~4.25</span></div>
   </div>,
-  <img key="ws" src="/thumbs/dcroxRr8uJc.jpg" alt="" loading="lazy" />,
-  <img key="canary" src="/thumbs/0RfZkwm3mTM.jpg" alt="" loading="lazy" />,
+  <img key="ws" src="/thumbs/dcroxRr8uJc.jpg" alt="" />,
+  <img key="canary" src="/thumbs/0RfZkwm3mTM.jpg" alt="" />,
 ];
 
 // Four boxed cells: what I do, what it looks like, and the tools.

@@ -1,7 +1,7 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useRef } from "react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useRef, useState } from "react";
 
 import { Statement } from "@/components/ui/statement";
 import { stats } from "@/lib/content";
@@ -13,7 +13,11 @@ const DIGITS = "0123456789".split("");
 export function Proof() {
   const ledger = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
-  const shown = useInView(ledger, { once: true, amount: 0.4 });
+  // printed once the ledger starts to come on screen. Read from the scroll position rather than a visibility
+  // threshold, so a fast scroll that jumps straight past it still prints it
+  const [shown, setShown] = useState(false);
+  const { scrollYProgress } = useScroll({ target: ledger, offset: ["start end", "end start"] });
+  useMotionValueEvent(scrollYProgress, "change", (v) => { if (v > 0.08) setShown(true); });
 
   return (
     <section className="sec deep joined pb-[110px] pt-[calc(100svh-var(--hero-h)+24px)]">

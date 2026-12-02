@@ -15,7 +15,7 @@ export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h")) || 0;
-    lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: { offset: -nav } });
+    lenis = new Lenis({ autoRaf: true, lerp: 0.12, anchors: { offset: -nav } });
     return () => { lenis?.destroy(); lenis = null; };
   }, []);
   return null;
