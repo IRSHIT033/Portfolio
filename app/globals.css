@@ -122,15 +122,20 @@ body { margin: 0; }
 .works-in { padding: 0; }
 /* pinned, the scene fills the window under the nav; the cards take whatever height the words leave them */
 .works-in.pinned { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; }
-.works-in.pinned .stage { height: clamp(260px, calc(100vh - var(--nav-h) - 420px), 370px); }
+.works-in.pinned > * { flex-shrink: 0; } /* nothing in the held scene gets squeezed; the sizes below are made to fit */
+.works-in.pinned .stage { height: clamp(236px, calc(100vh - var(--nav-h) - 412px), 370px); }
+/* short laptop windows: a smaller project name leaves the tickets their full height */
+@media (max-height: 820px) { .works-in.pinned .titles { font-size: clamp(56px, min(9.5vw, 11.5vh), 140px); } }
 .stage { position: relative; width: 100%; max-width: var(--col); height: clamp(300px, 30vw, 370px); margin: -10px auto 12px; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
-.card { --cw: min(480px, 86vw); position: absolute; left: 50%; top: 20px; width: var(--cw); height: calc(100% - 40px); margin-left: calc(var(--cw) / -2); border-radius: 12px; will-change: transform; box-shadow: 0 26px 44px -26px rgba(0, 0, 0, 0.5); }
+.card { --cw: min(480px, 86vw); position: absolute; left: 50%; top: 12px; width: var(--cw); height: calc(100% - 36px); margin-left: calc(var(--cw) / -2); border-radius: 12px; will-change: transform;
+  /* a shadow cast by the ticket's own shape, notches and all, not by a box around it */
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1)) drop-shadow(0 12px 14px rgba(0, 0, 0, 0.16)); }
 /* a boarding pass: main panel, then a stub behind a perforation with a notch bitten out of each edge */
 .tix { --perf: 70%; --notch: 11px; position: absolute; inset: 0; display: flex; border-radius: inherit; overflow: hidden;
   -webkit-mask: radial-gradient(circle var(--notch) at var(--perf) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at var(--perf) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle var(--notch) at var(--perf) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at var(--perf) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
-.tix .main { position: relative; width: var(--perf); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 16px 20px 14px; overflow: hidden; }
-.tix .stub { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 16px 14px 14px 16px; border-left: 2px dashed color-mix(in srgb, currentColor 28%, transparent); }
+.tix .main { position: relative; width: var(--perf); display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 22px 26px 20px; overflow: hidden; }
+.tix .stub { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 22px 20px 20px 22px; border-left: 2px dashed color-mix(in srgb, currentColor 28%, transparent); }
 /* the route: a dashed flight path with the plane halfway along */
 .tix .route { flex: 1; min-width: 40px; display: flex; align-items: center; gap: 5px; margin-bottom: 2px; opacity: 0.6; }
 .tix .route i { flex: 1; height: 1.5px; background: linear-gradient(90deg, currentColor 50%, transparent 0) 0 0 / 7px 100% repeat-x; }
@@ -141,11 +146,11 @@ body { margin: 0; }
 .card .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.7; }
 @media (max-width: 640px) {
   .tix { --perf: 66%; }
-  .tix .main { padding: 16px 14px; }
+  .tix .main { padding: 18px 16px 16px; gap: 10px; }
   .tix .leg { gap: 6px; }
   .tix .fv { font-size: 16px; }
   .tix .route { min-width: 22px; gap: 3px; }
-  .tix .stub { padding: 16px 12px 14px 14px; }
+  .tix .stub { padding: 18px 12px 16px 14px; gap: 10px; }
 }
 .dets { display: grid; }
 .dets > * { grid-area: 1 / 1; visibility: hidden; opacity: 0; }

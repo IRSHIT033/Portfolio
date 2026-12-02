@@ -38,9 +38,9 @@ const Field = ({ k, v, big }: { k: string; v: React.ReactNode; big?: boolean }) 
 // one project as a boarding pass on the wide arc, turned to face the centre. Its stack is the route; the stub tears off.
 // Moved by motion values, so scrolling never re-renders it
 function Card({ x, i, pos }: { x: (typeof works)[number]; i: number; pos: MotionValue<number> }) {
-  const th = useTransform(pos, (p) => (i - p) * 0.4);
+  const th = useTransform(pos, (p) => (i - p) * 0.47); // far enough apart that neighbouring tickets never touch
   const transform = useTransform(th, (t) => `translate3d(${(1150 * Math.sin(t)).toFixed(1)}px,0,${(1150 * (1 - Math.cos(t))).toFixed(1)}px) rotateY(${(-t).toFixed(3)}rad)`);
-  const opacity = useTransform(th, (t) => (Math.abs(t) > 1.25 ? 0 : 1));
+  const opacity = useTransform(th, (t) => (Math.abs(t) > 1.45 ? 0 : 1));
   const zIndex = useTransform(th, (t) => 100 - Math.round(Math.abs(t) * 10));
   const [from, ...rest] = x.sketch, to = rest.pop(), via = rest;
   return (
