@@ -119,9 +119,14 @@ body { margin: 0; }
 /* works */
 .titles { height: 1em; overflow: hidden; line-height: 1em; margin-top: 20px; text-align: center; color: var(--signal); font-size: clamp(56px, min(9.5vw, 16vh), 140px); font-weight: 500; letter-spacing: -0.05em; }
 .titles span { display: block; height: 1em; line-height: 1em; white-space: nowrap; transition: transform 450ms var(--ease-out); }
+.works-in { padding: 0; }
+/* pinned, the scene fills the window under the nav; the cards take whatever height the words leave them */
+.works-in.pinned { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; }
+.works-in.pinned .stage { height: clamp(250px, calc(100vh - var(--nav-h) - 420px), 370px); }
 .stage { position: relative; width: 100%; max-width: var(--col); height: clamp(300px, 30vw, 370px); margin: -10px auto 12px; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
 .card { --cw: min(460px, 84vw); position: absolute; left: 50%; top: 20px; width: var(--cw); height: calc(100% - 40px); margin-left: calc(var(--cw) / -2); overflow: hidden; border-radius: 10px; will-change: transform; outline: 1px solid var(--line); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.45); }
-.card img { width: 100%; height: 100%; object-fit: cover; }
+/* screenshots take the card's own colour: their light and dark stay, their hues give way to the palette */
+.card img { width: 100%; height: 100%; object-fit: cover; object-position: top; mix-blend-mode: luminosity; filter: contrast(1.05); }
 /* a repo card: a hairline header like GitHub's, a "Public" pill and a language dot */
 .card .repo > div:first-child { padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .card .pill { padding: 1px 8px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 999px; font-size: 11px; opacity: 0.8; }

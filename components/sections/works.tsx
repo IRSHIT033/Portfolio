@@ -1,17 +1,18 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import { useRef, useState } from "react";
 
+import { scrollPage } from "@/components/smooth-scroll";
 import { arrowKeys, Stepper } from "@/components/ui/stepper";
+import { usePinned } from "@/components/ui/use-pinned";
 import { works } from "@/lib/content";
-import { pad } from "@/lib/site";
+import { clamp, pad } from "@/lib/site";
 
 const N = works.length;
-const HOLD = 4200; // how long each project stays up before the next turns in
-const mod = (i: number) => ((i % N) + N) % N;
-// a card's offset from the front, wrapped so the arc is a loop: the far cards swap ends while hidden
-const offset = (i: number, p: number) => mod(i - p + N / 2) - N / 2;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+// scroll to carousel position, with a beat of stillness on each project so the cards settle instead of drifting
+const settle = (v: number) => { const r = v * (N - 1), i = Math.min(Math.floor(r), N - 2); return i + smooth(clamp((r - i - 0.2) / 0.6, 0, 1)); };
 
 // GitHub's mark, for repo cards and links
 const GitHubMark = () => (
@@ -22,7 +23,7 @@ const GitHubMark = () => (
 
 // one card on the wide arc, turned to face the centre. Moved by motion values, so scrolling never re-renders it
 function Card({ x, i, pos }: { x: (typeof works)[number]; i: number; pos: MotionValue<number> }) {
-  const th = useTransform(pos, (p) => offset(i, p) * 0.4);
+  const th = useTransform(pos, (p) => (i - p) * 0.4);
   const transform = useTransform(th, (t) => `translate3d(${(1150 * Math.sin(t)).toFixed(1)}px,0,${(1150 * (1 - Math.cos(t))).toFixed(1)}px) rotateY(${(-t).toFixed(3)}rad)`);
   const opacity = useTransform(th, (t) => (Math.abs(t) > 1.25 ? 0 : 1));
   const zIndex = useTransform(th, (t) => 100 - Math.round(Math.abs(t) * 10));
@@ -53,57 +54,43 @@ function Card({ x, i, pos }: { x: (typeof works)[number]; i: number; pos: Motion
   );
 }
 
-// Beat 3: the projects turn on their own, one every few seconds, round and round. Hovering or focusing the
-// carousel holds it, the pause button stops it, and arrows, keys and swipes still step it.
+// Beat 3: the section pins and vertical scroll turns the carousel, one project per stop.
+// Without the pin (phones, short windows, reduced motion) the arrows and keys turn it instead.
 export function Works() {
   const ref = useRef<HTMLElement>(null);
+  const pinned = usePinned();
   const still = useReducedMotion();
-  const aim = useMotionValue(0); // where the carousel is headed; it only counts up or down, the cards wrap
-  const eased = useSpring(aim, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const aim = useMotionValue(0); // where the carousel is headed
+  const eased = useSpring(aim, { stiffness: 140, damping: 26, restDelta: 0.001 }); // a fast scroll glides there instead of jumping
   const pos = still ? aim : eased;
   const [cur, setCur] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [held, setHeld] = useState(false);
-  const [seen, setSeen] = useState(false);
-  useMotionValueEvent(aim, "change", (p) => setCur(mod(Math.round(p)))); // React hears only when the project changes
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  const go = (target: number) => aim.set(Math.round(aim.get()) + (target - cur));
-  const auto = playing && !still;
-  // the next project after a pause, counted from the last change, and only while the carousel is on screen
-  useEffect(() => {
-    if (!auto || held || !seen) return;
-    const t = setTimeout(() => aim.set(Math.round(aim.get()) + 1), HOLD);
-    return () => clearTimeout(t);
-  }, [cur, auto, held, seen, aim]);
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
-    if (ref.current) io.observe(ref.current);
-    return () => io.disconnect();
-  }, []);
+  useMotionValueEvent(scrollYProgress, "change", (v) => { if (pinned) aim.set(settle(v)); });
+  useMotionValueEvent(aim, "change", (p) => setCur(clamp(Math.round(p), 0, N - 1))); // React hears only when the project changes
+
+  const go = (target: number) => {
+    target = clamp(target, 0, N - 1);
+    const el = ref.current;
+    if (!pinned || !el) return aim.set(target);
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    scrollPage(top + (target / (N - 1)) * (el.offsetHeight - window.innerHeight));
+  };
   // a sideways swipe or drag on the cards steps the carousel
   const swipe = useRef<number | null>(null);
 
   return (
-    <section id="work" ref={ref} className="sec pt-24 pb-28 max-sm:pt-16 max-sm:pb-20" onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
-      <div>
+    <section id="work" ref={ref} className="sec pt-24 pb-28 max-sm:pt-16 max-sm:pb-20" style={pinned ? { height: `calc(100vh + ${(N - 1) * 55}vh)` } : undefined}>
+      <div className={"works-in" + (pinned ? " pinned" : "")}>
         <div className="wrap flex w-full items-center justify-between gap-4">
           <h2 className="disp h2">Selected work</h2>
-          <div className="flex items-center gap-3">
-            {!still && (
-              <button className="ico" onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pause the projects" : "Play the projects"}>
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">{playing ? <path d="M4 3h2.5v10H4zM9.5 3H12v10H9.5z" /> : <path d="M5 3l8 5-8 5z" />}</svg>
-              </button>
-            )}
-            <Stepper index={cur} count={N} onGo={go} noun="project" />
-          </div>
+          <Stepper index={cur} count={N} onGo={go} noun="project" />
         </div>
-        <div className="titles disp" aria-live={auto ? "off" : "polite"}>
+        <div className="titles disp" aria-live="polite">
           {works.map((x) => <span key={x.short} style={{ transform: `translateY(-${cur * 100}%)` }}>{x.short}</span>)}
         </div>
         <div
           className="stage"
-          onPointerEnter={(e) => { if (e.pointerType === "mouse") setHeld(true); }}
-          onPointerLeave={() => setHeld(false)}
           tabIndex={0}
           role="region"
           aria-label="Projects. Swipe, or use the left and right arrow keys."
