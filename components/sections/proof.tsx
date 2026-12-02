@@ -9,7 +9,7 @@ import { Statement } from "@/components/ui/statement";
 export function Proof() {
   const still = useReducedMotion();
   return (
-    <section className="sec deep joined pb-16 pt-[calc(100svh-var(--hero-h)+24px)]">
+    <section className="sec deep joined pb-16 pt-[calc(100svh-var(--hero-h)+24px)] max-md:pb-0 max-md:pt-[calc(100svh-var(--hero-h))]">
       <div className="wrap">{still && <Statement />}</div>
     </section>
   );
