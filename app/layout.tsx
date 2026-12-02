@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-palette={PALETTE} className={`${disp.variable} ${sans.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" data-palette={PALETTE} suppressHydrationWarning className={`${disp.variable} ${sans.variable} ${mono.variable} ${serif.variable}`}>
       {/* browser extensions add attributes to <body> before React hydrates */}
       <body suppressHydrationWarning><SmoothScroll />{children}</body>
     </html>

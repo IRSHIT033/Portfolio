@@ -1,6 +1,6 @@
 "use client";
 
-import { useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
 
 import { scrollPage } from "@/components/smooth-scroll";
@@ -10,23 +10,48 @@ import { works } from "@/lib/content";
 import { clamp, pad } from "@/lib/site";
 
 const N = works.length;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+// scroll to carousel position, with a beat of stillness on each project so the cards settle instead of drifting
+const settle = (v: number) => { const r = v * (N - 1), i = Math.min(Math.floor(r), N - 2); return i + smooth(clamp((r - i - 0.2) / 0.6, 0, 1)); };
 
+// one card on the wide arc, turned to face the centre. Moved by motion values, so scrolling never re-renders it
+function Card({ x, i, pos }: { x: (typeof works)[number]; i: number; pos: MotionValue<number> }) {
+  const th = useTransform(pos, (p) => (i - p) * 0.4);
+  const transform = useTransform(th, (t) => `translate3d(${(1150 * Math.sin(t)).toFixed(1)}px,0,${(1150 * (1 - Math.cos(t))).toFixed(1)}px) rotateY(${(-t).toFixed(3)}rad)`);
+  const opacity = useTransform(th, (t) => (Math.abs(t) > 1.25 ? 0 : 1));
+  const zIndex = useTransform(th, (t) => 100 - Math.round(Math.abs(t) * 10));
+  return (
+    <motion.div className={`card tone-${x.tone}`} style={{ transform, opacity, zIndex }}>
+      {x.img ? <img src={x.img} alt={x.short} draggable={false} /> : (
+        <div className="absolute inset-0 flex flex-col justify-between px-6 py-[22px]">
+          <div className="data flex justify-between opacity-70"><span>{pad(i + 1)}</span><span>{x.year}</span></div>
+          <div className="data flex flex-wrap gap-x-3.5 gap-y-1.5 opacity-75">{x.sketch.map((s) => <span key={s}>{s}</span>)}</div>
+          <span className="disp text-[64px] font-normal leading-none tracking-[-0.045em] max-[1000px]:text-[48px]">{x.metric}</span>
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
 // Beat 3: the section pins and vertical scroll turns the carousel, one project per stop.
 // Without the pin (phones, short windows, reduced motion) the arrows and keys turn it instead.
 export function Works() {
   const ref = useRef<HTMLElement>(null);
   const pinned = usePinned();
-  const [pos, setPos] = useState(0);
+  const still = useReducedMotion();
+  const aim = useMotionValue(0); // where the carousel is headed
+  const eased = useSpring(aim, { stiffness: 140, damping: 26, restDelta: 0.001 }); // a fast scroll glides there instead of jumping
+  const pos = still ? aim : eased;
+  const [cur, setCur] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  useMotionValueEvent(scrollYProgress, "change", (v) => { if (pinned) setPos(v * (N - 1)); });
+  useMotionValueEvent(scrollYProgress, "change", (v) => { if (pinned) aim.set(settle(v)); });
+  useMotionValueEvent(aim, "change", (p) => setCur(clamp(Math.round(p), 0, N - 1))); // React hears only when the project changes
 
-  const cur = clamp(Math.round(pos), 0, N - 1);
   const go = (target: number) => {
     target = clamp(target, 0, N - 1);
     const el = ref.current;
-    if (!pinned || !el) return setPos(target);
+    if (!pinned || !el) return aim.set(target);
     const top = el.getBoundingClientRect().top + window.scrollY;
     scrollPage(top + (target / (N - 1)) * (el.offsetHeight - window.innerHeight));
   };
@@ -45,7 +70,7 @@ export function Works() {
           {works.map((x) => <span key={x.short} style={{ transform: `translateY(-${cur * 100}%)` }}>{x.short}</span>)}
         </div>
         <div
-          className={"stage" + (pinned ? "" : " ease")}
+          className="stage"
           tabIndex={0}
           role="region"
           aria-label="Projects. Swipe, or use the left and right arrow keys."
@@ -59,21 +84,7 @@ export function Works() {
             if (Math.abs(d) > 40) go(cur + (d < 0 ? 1 : -1));
           }}
         >
-          {works.map((x, i) => {
-            // cards sit on a wide arc and turn to face the centre
-            const th = (i - pos) * 0.4, X = 1150 * Math.sin(th), Z = 1150 * (1 - Math.cos(th));
-            return (
-              <div key={x.short} className={`card tone-${x.tone}`} style={{ transform: `translate3d(${X.toFixed(1)}px,0,${Z.toFixed(1)}px) rotateY(${(-th).toFixed(3)}rad)`, opacity: Math.abs(th) > 1.25 ? 0 : 1, zIndex: 100 - Math.round(Math.abs(th) * 10) }}>
-                {x.img ? <img src={x.img} alt={x.short} draggable={false} /> : (
-                  <div className="absolute inset-0 flex flex-col justify-between px-6 py-[22px]">
-                    <div className="data flex justify-between opacity-70"><span>{pad(i + 1)}</span><span>{x.year}</span></div>
-                    <div className="data flex flex-wrap gap-x-3.5 gap-y-1.5 opacity-75">{x.sketch.map((s) => <span key={s}>{s}</span>)}</div>
-                    <span className="disp text-[64px] font-normal leading-none tracking-[-0.045em] max-[1000px]:text-[48px]">{x.metric}</span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {works.map((x, i) => <Card key={x.short} x={x} i={i} pos={pos} />)}
         </div>
         <div className="wrap mt-5 w-full">
           <div key={cur} className="det grid items-start gap-x-16 gap-y-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

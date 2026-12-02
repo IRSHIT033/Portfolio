@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef } from "react";
 
 import { Statement } from "@/components/ui/statement";
@@ -14,14 +14,15 @@ export function Hero() {
   const still = useReducedMotion();
   // 0 to 1 across the pin: the name lifts away, the mask settles back, then a circle opens onto the next scene
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  // passed through a function so Motion keeps it in JS: its native scroll-timeline shortcut maps this tall pinned section backwards
-  const p = useTransform(scrollYProgress, (v) => v);
+  // eased through a spring: a fast scroll glides through the scene instead of jumping frames. Being a JS value also
+  // keeps Motion off its native scroll-timeline shortcut, which maps this tall pinned section backwards
+  const p = useSpring(scrollYProgress, { stiffness: 180, damping: 34, restDelta: 0.0005 });
   const maskScale = useTransform(p, [0, 1], [1, 0.62]);
   const maskY = useTransform(p, [0, 1], [0, -40]);
   const textY = useTransform(p, [0, 0.5], [0, -140]);
   const textO = useTransform(p, [0, 0.4], [1, 0]);
-  const iris = useTransform(p, [0.3, 0.62], ["circle(0% at 50% 42%)", "circle(100% at 50% 42%)"]);
-  const words = useTransform(p, [0.6, 0.97], [0, 1]);
+  const iris = useTransform(p, [0.28, 0.55], ["circle(0% at 50% 42%)", "circle(100% at 50% 42%)"]);
+  const words = useTransform(p, [0.5, 0.84], [0, 1]); // fully lit with room to spare before the pin lets go
 
   return (
     <section id="top" ref={ref} className="hero-pin">

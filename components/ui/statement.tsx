@@ -11,7 +11,7 @@ const STATEMENT: [text: string, cls: string][] = [
 const WORDS = STATEMENT.flatMap(([text, cls]) => text.split(" ").map((w) => ({ w, cls })));
 
 function Word({ p, i, cls, children }: { p: MotionValue<number>; i: number; cls: string; children: string }) {
-  const opacity = useTransform(p, [i / WORDS.length, (i + 1) / WORDS.length], [0.16, 1]);
+  const opacity = useTransform(p, [i / (WORDS.length + 3), (i + 3) / (WORDS.length + 3)], [0.16, 1]);
   return <motion.span className={cls} style={{ opacity }}>{children} </motion.span>;
 }
 
