@@ -35,9 +35,9 @@ export function Hero() {
                 <span key={i} aria-hidden="true" style={{ animationDelay: `${120 + i * 38}ms` }}>{c === " " ? " " : c}</span>
               ))}
             </h1>
-            <div className="fade flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3" style={{ animationDelay: "500ms" }}>
-              <span className="serif metal text-[34px] leading-[1.1]">Problem solver by nature.</span>
-              <p className="t78 m-0 max-w-[440px] flex-[1_1_320px] text-[17px] leading-[1.45]">I take slow, messy, real-world systems and make them fast, honest and boring to run.</p>
+            <p className="fade disp lead" style={{ animationDelay: "420ms" }}>I ship AI features that hold up in production, dig into how models run on hardware, and keep backends fast and boring to run.</p>
+            <div className="fade flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3" style={{ animationDelay: "560ms" }}>
+              <span className="serif metal text-[30px] leading-[1.1]">Problem solver by nature.</span>
               <span className="inline-flex gap-7">
                 <a className="cta" href="#contact">Let&apos;s talk</a>
                 <a className="cta" href="#work">See the work</a>
