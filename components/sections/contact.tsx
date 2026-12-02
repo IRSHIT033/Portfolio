@@ -26,7 +26,7 @@ export function Contact() {
       <div className="wrap relative z-[1] flex flex-col items-center gap-5 text-center">
         <span className="t78 inline-flex items-center gap-2.5" aria-live="polite"><span className={"dot" + (touch ? " on" : "")} />{touch ? "Connected. Say hi." : "Connecting…"}</span>
         <div className="flex flex-wrap items-center justify-center gap-x-[26px] gap-y-1">
-          {contact.bookingUrl && <a className="cta" href={contact.bookingUrl} target="_blank" rel="noopener">Book a 20-min call</a>}
+          {contact.bookingUrl && <a className="cta" href={contact.bookingUrl} target="_blank" rel="noopener">Book a 30-min call</a>}
           {contact.email && <a className="lnk" href={`mailto:${contact.email}`}>{contact.email}</a>}
           {SOCIALS.map(([label, url]) => <a key={label} className="lnk" href={url} target="_blank" rel="noopener">{label} ↗</a>)}
         </div>

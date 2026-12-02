@@ -5,7 +5,7 @@ import { youtubeUrl } from "./site";
 /** Fill these in; a link is only shown once it has a value. */
 export const contact = {
   email: "",
-  bookingUrl: "",
+  bookingUrl: "https://cal.com/irshit-mukherjee-nfl7ph/30min",
   linkedin: "https://www.linkedin.com/in/irshit-mukherjee-693a99219/",
   x: "https://twitter.com/IrshitMukherjee",
   github: "https://github.com/IRSHIT033",
