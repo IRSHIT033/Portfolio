@@ -14,7 +14,7 @@ export function Hero() {
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const maskScale = useTransform(p, [0, 1], [1, 0.72]);
   const maskY = useTransform(p, [0, 1], [0, -50]);
-  const maskO = useTransform(p, [0, 0.7, 1], [1, 0.7, 0.2]);
+  const maskO = useTransform(p, [0, 0.7, 1], [1, 0.9, 0.55]);
   const textY = useTransform(p, [0, 1], [0, -160]);
   const textO = useTransform(p, [0, 0.55], [1, 0]);
 

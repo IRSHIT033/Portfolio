@@ -59,7 +59,7 @@ function start(cv: HTMLCanvasElement, p: Cloud) {
   // dim glyphs sink into the page ground, strong ones reach the text colour, so the mask reads on any palette
   const { ground, ink, signal } = readPalette(cv);
   const rgb = (c: RGB, t: number) => "rgb(" + (t <= 1 ? mix(ground, c, t) : mix(c, ink, Math.min(1, (t - 1) / 0.55))).map((v) => v | 0).join(",") + ")";
-  const stops: [number, RGB][] = [[0, mix(ground, signal, 0.4)], [0.3, mix(ground, signal, 0.8)], [0.62, signal], [1, ink]];
+  const stops: [number, RGB][] = [[0, signal], [0.3, mix(signal, ink, 0.3)], [0.62, mix(signal, ink, 0.6)], [1, ink]];
   const tone = (v: number) => {
     let a = stops[0], b = stops[3];
     for (let i = 0; i < 3; i++) if (v >= stops[i][0] && v <= stops[i + 1][0]) { a = stops[i]; b = stops[i + 1]; break; }
@@ -67,8 +67,8 @@ function start(cv: HTMLCanvasElement, p: Cloud) {
     return mix(a[1], b[1], k);
   };
   const faceSheet = sheet(RAMP.length, J, K, (x) => {
-    x.font = Math.max(4, J / 0.6) + "px " + MONO;
-    for (let r = 0; r < 14; r++) for (let i = 1; i < RAMP.length; i++) { x.fillStyle = rgb(tone((i + 0.5) / RAMP.length), 0.34 + (1.21 * r) / 13); x.fillText(RAMP[i], i * J + J / 2, r * K + K / 2); }
+    x.font = "700 " + Math.max(4, J / 0.6) + "px " + MONO;
+    for (let r = 0; r < 14; r++) for (let i = 1; i < RAMP.length; i++) { x.fillStyle = rgb(tone((i + 0.5) / RAMP.length), 0.85 + (0.7 * r) / 13); x.fillText(RAMP[i], i * J + J / 2, r * K + K / 2); }
   });
   const ringSheet = sheet(KANA.length, Z, Z, (x) => {
     x.font = Math.round(Z * 0.86) + 'px "Yu Gothic", "Hiragino Sans", "Noto Sans JP", Meiryo, ' + MONO;
