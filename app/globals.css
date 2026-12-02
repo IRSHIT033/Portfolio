@@ -89,7 +89,7 @@ body { margin: 0; }
 @media (max-width: 640px) { .bar { gap: 14px; padding: 0 12px; } .bar nav { gap: 12px; font-size: 14px; } .bar .brand { display: none; } }
 
 /* hero: one stage. The mask fills it, the name is set across the bottom */
-.hero-pin { position: relative; height: calc(var(--hero-h) + 170vh); }
+.hero-pin { position: relative; height: calc(var(--hero-h) + 220vh); }
 .hero1 { position: sticky; top: 0; height: var(--hero-h); overflow: clip visible; } /* clip sideways only, so the circle can reach the bottom of the window */
 .onibox { position: absolute; left: calc(50% - var(--colw) / 2); top: -70px; width: var(--colw); height: calc(var(--hero-h) - 40px); -webkit-mask-image: linear-gradient(#000 66%, transparent 92%); mask-image: linear-gradient(#000 66%, transparent 92%); }
 .onibox canvas { display: block; width: 100%; height: 100%; }
