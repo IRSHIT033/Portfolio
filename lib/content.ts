@@ -69,7 +69,7 @@ export const flow: FlowNode[] = [
   { id: "t3", row: 6, mini: true, icon: "pr", title: "Task 3", who: "one PR · its own spec", from: ["scope"] },
   {
     id: "build", row: 7, icon: "loop", title: "Build in the loop", who: "Agents build · I'm in the loop", from: ["t1", "t2", "t3"], self: "plan → act → check, until green",
-    list: [["CLAUDE.md", "project rules and context"], ["AGENTS.md", "how agents work in this repo"], ["skills/*.md", "my playbooks, one per kind of job"], ["hooks", "checks on every edit"], ["Human in the loop", "I read every diff"]],
+    list: [["CLAUDE.md", "project rules and context"], ["AGENTS.md", "how agents work in this repo"], ["skills/*.md", "my playbooks, one per kind of job"], ["Guardrails", "no terraform apply, nothing destructive"], ["Human in the loop", "I review the architecture and the critical diffs"]],
     body: "Tests come first: 1,400+ of them.",
   },
   { id: "ship", row: 8, icon: "rocket", title: "Ship and watch", who: "I approve · I watch", body: "Nothing merges or deploys without my sign-off. Then 5.1 s → 550 ms.", from: ["build"] },

@@ -11,12 +11,14 @@ const STATEMENT: [text: string, cls: string][][] = [
     ["solving problems.", "serif text-[var(--bone)]"],
   ],
   [
-    ["The lesson that keeps coming back: every engineering decision is a tradeoff.", ""],
+    ["Every engineering decision is a tradeoff.", ""],
     ["There's no best architecture,", "acc"],
     ["only the one your system can", ""],
     ["live with.", "serif text-[var(--bone)]"],
   ],
 ];
+// a small label above each paragraph after the first
+const LABELS = ["What it taught me"];
 const PARAS = STATEMENT.map((p) => p.flatMap(([text, cls]) => text.split(" ").map((w) => ({ w, cls }))));
 const COUNT = PARAS.flat().length;
 const START = PARAS.map((_, i) => PARAS.slice(0, i).flat().length); // index of each paragraph's first word
@@ -29,9 +31,10 @@ function Word({ p, i, cls, children }: { p: MotionValue<number>; i: number; cls:
 /** The "what I'm doing now" statement. Given `progress` (0 to 1) it lights word by word; without it, it is just text. */
 export function Statement({ progress }: { progress?: MotionValue<number> }) {
   return (
-    <div className="disp t78 flex flex-col gap-[0.7em] text-[clamp(24px,3vw,44px)] font-normal leading-[1.14] tracking-[-0.03em]">
+    <div className="stmt disp t78">
       {PARAS.map((words, k) => (
-        <p key={k} className="m-0">
+        <p key={k} className={"m-0 s" + k}>
+          {k > 0 && <span className="lbl data">{LABELS[k - 1]}</span>}
           {progress
             ? words.map(({ w, cls }, j) => <Word key={j} p={progress} i={START[k] + j} cls={cls}>{w}</Word>)
             : STATEMENT[k].map(([t, cls], j) => <span key={j} className={cls}>{t} </span>)}

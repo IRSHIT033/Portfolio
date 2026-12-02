@@ -96,6 +96,12 @@ body { margin: 0; }
 .hero1 .lay { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 24px 40px; pointer-events: none; }
 .hero1 .lay a { pointer-events: auto; }
 /* the circle that opens from the mask onto the dark scene that follows */
+/* the statement: the intro at display size on a readable line length, then the lesson as a smaller second beat */
+.iris > .wrap { width: 100%; } /* stay on the column's left edge, not centred in the circle */
+.stmt { display: flex; flex-direction: column; gap: clamp(28px, 5vh, 48px); font-weight: 400; letter-spacing: -0.03em; }
+.stmt .s0 { max-width: 19em; font-size: clamp(25px, 3.1vw, 44px); line-height: 1.12; text-wrap: pretty; }
+.stmt .s1 { max-width: 27em; font-size: clamp(19px, 1.9vw, 27px); line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; }
+.stmt .lbl { display: block; margin-bottom: 12px; color: var(--signal); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }
 .iris { position: absolute; inset: 0 0 calc(var(--hero-h) - 100svh); z-index: 3; display: flex; align-items: center; padding-top: var(--nav-h); padding-bottom: calc(100svh - var(--hero-h)); }
 .name { margin: 0; white-space: nowrap; font-variation-settings: "opsz" 96, "wdth" 100; font-size: clamp(36px, 4.8vw, 68px); font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
 /* the one-sentence answer to "what does he do", read before anything else on the page */
