@@ -72,11 +72,13 @@ export function Process() {
     return () => { ro.disconnect(); io.disconnect(); };
   }, []);
 
-  // how far the scroll has reached. It only grows: the graph is built once, and scrolling back up keeps it
+  // how far the scroll has reached while the graph is on screen. It only grows: built once, scrolling back up keeps it
   const reach = () => {
     const g = graph.current;
     if (!g) return;
-    const top = g.getBoundingClientRect().top, line = window.innerHeight * AT;
+    const { top, bottom } = g.getBoundingClientRect(), line = window.innerHeight * AT;
+    // only while it is on screen: jumping past it (a nav link, a fling, a restored scroll) must not build it unseen
+    if (bottom < 0 || top > window.innerHeight) return;
     const n = flow.filter((x) => top + (els.current.get(x.id)?.offsetTop ?? 1e9) < line).length;
     setTarget((t) => Math.max(t, n));
   };

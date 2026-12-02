@@ -41,7 +41,7 @@ export function Hero() {
                 <span key={i} aria-hidden="true" style={{ animationDelay: `${120 + i * 38}ms` }}>{c === " " ? " " : c}</span>
               ))}
             </h1>
-            <p className="fade disp lead" style={{ animationDelay: "420ms" }}>Backend engineer turned AI engineer. I build products and explain the engineering behind them on YouTube.</p>
+            <p className="fade disp lead" style={{ animationDelay: "420ms" }}>I turn messy problems into software that ships and moves the numbers.</p>
             <div className="fade flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3" style={{ animationDelay: "560ms" }}>
               <span className="serif metal text-[30px] leading-[1.1]">Problem solver by nature.</span>
               <span className="inline-flex gap-7">

@@ -117,11 +117,9 @@ body { margin: 0; }
 .ostrip span { display: block; height: 1em; line-height: 1em; }
 
 /* works */
-.works-in { padding: 40px 0 48px; }
-.works-in.pinned { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; padding: 0; }
 .titles { height: 1em; overflow: hidden; line-height: 1em; margin-top: 20px; text-align: center; color: var(--signal); font-size: clamp(56px, min(9.5vw, 16vh), 140px); font-weight: 500; letter-spacing: -0.05em; }
 .titles span { display: block; height: 1em; line-height: 1em; white-space: nowrap; transition: transform 450ms var(--ease-out); }
-.stage { position: relative; width: 100%; max-width: var(--col); height: clamp(260px, 40vh, 330px); margin: -36px auto 0; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
+.stage { position: relative; width: 100%; max-width: var(--col); height: clamp(300px, 30vw, 370px); margin: -10px auto 12px; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
 .card { --cw: min(460px, 84vw); position: absolute; left: 50%; top: 20px; width: var(--cw); height: calc(100% - 40px); margin-left: calc(var(--cw) / -2); overflow: hidden; border-radius: 10px; will-change: transform; outline: 1px solid var(--line); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.45); }
 .card img { width: 100%; height: 100%; object-fit: cover; }
 /* a repo card: a hairline header like GitHub's, a "Public" pill and a language dot */

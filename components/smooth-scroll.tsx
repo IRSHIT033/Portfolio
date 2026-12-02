@@ -7,8 +7,6 @@ import { useEffect } from "react";
 /** The page's smooth scroller, or null when the visitor prefers reduced motion. */
 export let lenis: Lenis | null = null;
 
-/** Scroll the page to `top`, smoothly when smooth scrolling is on. */
-export const scrollPage = (top: number) => (lenis ? lenis.scrollTo(top) : window.scrollTo({ top }));
 
 // Eases wheel scrolling and anchor jumps across the whole page. Touch keeps the phone's own scrolling.
 export function SmoothScroll() {
