@@ -20,7 +20,9 @@ export function Contact() {
   return (
     <section id="contact" className="sec deep pt-[88px] pb-10">
       <h2 className="serif relative z-[2] m-0 text-center text-[clamp(64px,9.5vw,150px)] leading-[0.95]">let&apos;s work together</h2>
-      <div ref={hands} className="hands -mt-2" role="img" aria-label="Two hands reaching for each other, drawn in ASCII. They close as you reach the end of the page until the fingertips touch and glow.">
+      <div ref={hands} className="hands relative -mt-2" role="img" aria-label="Two hands reaching for each other, drawn in ASCII. They close as you reach the end of the page until the fingertips touch and glow.">
+        {/* where "Let's talk" lands: the hands sit high enough to have touched, with the links in view below */}
+        <span id="talk" aria-hidden="true" className="pointer-events-none absolute left-0 h-px w-px" style={{ top: "calc(var(--nav-h) - 22svh)" }} />
         <Hands progress={scrollYProgress} onTouch={setTouch} />
       </div>
       <div className="wrap relative z-[1] flex flex-col items-center gap-5 text-center">

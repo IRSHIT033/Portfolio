@@ -45,7 +45,7 @@ export function Hero() {
             <div className="fade flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3" style={{ animationDelay: "560ms" }}>
               <span className="serif metal text-[30px] leading-[1.1]">Problem solver by nature.</span>
               <span className="inline-flex gap-7">
-                <a className="cta" href="#contact">Let&apos;s talk</a>
+                <a className="cta" href="#talk">Let&apos;s talk</a>
                 <a className="cta" href="#work">See the work</a>
               </span>
             </div>
