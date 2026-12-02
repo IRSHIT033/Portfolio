@@ -101,7 +101,13 @@ body { margin: 0; }
 .stmt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vh, 48px) clamp(32px, 5vw, 72px); font-weight: 400; letter-spacing: -0.02em; }
 .stmt .s0 { grid-column: 1 / -1; max-width: 15em; font-size: clamp(34px, min(4.6vw, 8vh), 64px); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
 .stmt .s1, .stmt .s2 { max-width: 30em; font-size: clamp(16px, min(1.45vw, 2.7vh), 20px); line-height: 1.5; text-wrap: pretty; }
-@media (max-width: 760px) { .stmt { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .stmt { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .stmt .s0 { font-size: clamp(27px, 7.6vw, 34px); line-height: 1.08; }
+  .stmt .s1, .stmt .s2 { font-size: 15.5px; line-height: 1.5; }
+  /* less held scroll on phones: the words light up over a shorter stretch */
+  .hero-pin { height: calc(var(--hero-h) + 160vh); }
+}
 .stmt .lbl { display: block; margin-bottom: 12px; color: var(--signal); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }
 .iris { position: absolute; inset: 0 0 calc(var(--hero-h) - 100svh); z-index: 3; display: flex; align-items: center; padding-top: var(--nav-h); padding-bottom: calc(100svh - var(--hero-h)); }
 .name { margin: 0; white-space: nowrap; font-variation-settings: "opsz" 96, "wdth" 100; font-size: clamp(36px, 4.8vw, 68px); font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
@@ -293,7 +299,9 @@ body { margin: 0; }
   .titles { font-size: clamp(40px, 13vw, 64px); margin-top: 16px; }
   .stage { height: 280px; margin-top: 4px; }
   /* phones: no room for the way back on the left; branches share the width */
-  .graph { gap: 36px; padding: 20px 8px 24px; }
+  /* phones: the canvas reaches nearly to the screen edges and the cards get the width back */
+  .graph { gap: 32px; margin-inline: -12px; padding: 18px 6px 22px; border-radius: 12px; }
+  .node { width: 100%; padding: 13px 13px; }
   .back, .backnote, .selfw { display: none; }
   .grow.minis { gap: 6px; }
   .node.mini { flex: 1 1 0; min-width: 0; padding: 8px; }
