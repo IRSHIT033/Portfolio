@@ -12,7 +12,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: "italic", variable: "--font-serif" });
 
 export const metadata: Metadata = {
-  title: "Irshit Mukherjee · AI, inference and backend engineer",
+  title: "Irshit Mukherjee Portfolio",
   description: "AI engineer, inference engineer, backend engineer. Problem solver by nature: I take slow, messy, real-world systems and make them fast, honest and boring to run.",
 };
 

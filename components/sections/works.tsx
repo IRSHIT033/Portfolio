@@ -21,35 +21,54 @@ const GitHubMark = () => (
   </svg>
 );
 
-// one card on the wide arc, turned to face the centre. Moved by motion values, so scrolling never re-renders it
+// a small plane flying right, for the route line
+const Plane = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style={{ transform: "rotate(90deg)" }}>
+    <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" />
+  </svg>
+);
+// a label over a value, the way a boarding pass sets its fields
+const Field = ({ k, v, big }: { k: string; v: React.ReactNode; big?: boolean }) => (
+  <span className="flex min-w-0 flex-col gap-1">
+    <span className="data text-[10px] uppercase tracking-[0.12em] opacity-60">{k}</span>
+    <span className={big ? "fv disp line-clamp-2 text-[20px] leading-[1.05] tracking-[-0.02em]" : "data line-clamp-2 text-[12px] leading-[1.35]"}>{v}</span>
+  </span>
+);
+
+// one project as a boarding pass on the wide arc, turned to face the centre. Its stack is the route; the stub tears off.
+// Moved by motion values, so scrolling never re-renders it
 function Card({ x, i, pos }: { x: (typeof works)[number]; i: number; pos: MotionValue<number> }) {
   const th = useTransform(pos, (p) => (i - p) * 0.4);
   const transform = useTransform(th, (t) => `translate3d(${(1150 * Math.sin(t)).toFixed(1)}px,0,${(1150 * (1 - Math.cos(t))).toFixed(1)}px) rotateY(${(-t).toFixed(3)}rad)`);
   const opacity = useTransform(th, (t) => (Math.abs(t) > 1.25 ? 0 : 1));
   const zIndex = useTransform(th, (t) => 100 - Math.round(Math.abs(t) * 10));
+  const [from, ...rest] = x.sketch, to = rest.pop(), via = rest;
   return (
-    <motion.div className={`card tone-${x.tone}`} style={{ transform, opacity, zIndex }}>
-      {x.img ? <img src={x.img} alt={x.short} draggable={false} /> : x.repo ? (
-        // a side project reads as its GitHub repo
-        <div className="repo absolute inset-0 flex flex-col justify-between px-6 py-[22px]">
-          <div className="data flex items-center gap-2.5 text-[13px]">
-            <GitHubMark />
-            <span className="min-w-0 truncate"><span className="opacity-70">{x.repo.split("/")[0]} / </span>{x.repo.split("/")[1]}</span>
-            <span className="pill ml-auto">Public</span>
+    <motion.div className="card" style={{ transform, opacity, zIndex }}>
+      <div className={`tix tone-${x.tone}`}>
+        {x.img ? <div className="main p-0"><img src={x.img} alt={x.short} draggable={false} /></div> : (
+          <div className="main">
+            <div className="data flex items-center gap-2.5 text-[12px]">
+              {x.repo ? <><GitHubMark /><span className="min-w-0 truncate"><span className="opacity-70 max-sm:hidden">{x.repo.split("/")[0]} / </span>{x.repo.split("/")[1]}</span><span className="pill ml-auto">Public</span></>
+                : <><span className="opacity-70">No. {pad(i + 1)}</span><span className="ml-auto truncate opacity-70">{x.place}</span></>}
+            </div>
+            <div className="flex flex-col gap-2">
+              <div className="leg flex items-end gap-3">
+                <Field k="From" v={from} big />
+                <span className="route"><i /><Plane /><i /></span>
+                {to && <Field k="To" v={to} big />}
+              </div>
+              {via.length > 0 && <span className="data truncate text-[11px] opacity-70">via {via.join(" · ")}</span>}
+            </div>
+            <span className="disp text-[clamp(34px,8vw,44px)] font-normal leading-none tracking-[-0.045em]">{x.metric}</span>
           </div>
-          <div className="data flex flex-wrap gap-x-3.5 gap-y-1.5 opacity-75">{x.sketch.map((s) => <span key={s}>{s}</span>)}</div>
-          <div className="flex items-end justify-between gap-4">
-            <span className="disp text-[64px] font-normal leading-none tracking-[-0.045em] max-[1000px]:text-[48px]">{x.metric}</span>
-            <span className="data flex items-center gap-2 text-[12px] opacity-80"><i className="dot" />{x.lang} · {x.year}</span>
-          </div>
+        )}
+        <div className="stub">
+          <Field k={x.lang ? "Lang" : "Class"} v={x.lang ? <><i className="dot mr-1.5 inline-block" />{x.lang}</> : x.cat} />
+          {x.img ? <Field k="Result" v={x.metric} big /> : <Field k="Year" v={x.year} />}
+          <i className="barcode" aria-hidden="true" />
         </div>
-      ) : (
-        <div className="absolute inset-0 flex flex-col justify-between px-6 py-[22px]">
-          <div className="data flex justify-between opacity-70"><span>{pad(i + 1)}</span><span>{x.year}</span></div>
-          <div className="data flex flex-wrap gap-x-3.5 gap-y-1.5 opacity-75">{x.sketch.map((s) => <span key={s}>{s}</span>)}</div>
-          <span className="disp text-[64px] font-normal leading-none tracking-[-0.045em] max-[1000px]:text-[48px]">{x.metric}</span>
-        </div>
-      )}
+      </div>
     </motion.div>
   );
 }

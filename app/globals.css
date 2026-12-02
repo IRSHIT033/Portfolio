@@ -122,15 +122,31 @@ body { margin: 0; }
 .works-in { padding: 0; }
 /* pinned, the scene fills the window under the nav; the cards take whatever height the words leave them */
 .works-in.pinned { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; }
-.works-in.pinned .stage { height: clamp(250px, calc(100vh - var(--nav-h) - 420px), 370px); }
+.works-in.pinned .stage { height: clamp(260px, calc(100vh - var(--nav-h) - 420px), 370px); }
 .stage { position: relative; width: 100%; max-width: var(--col); height: clamp(300px, 30vw, 370px); margin: -10px auto 12px; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
-.card { --cw: min(460px, 84vw); position: absolute; left: 50%; top: 20px; width: var(--cw); height: calc(100% - 40px); margin-left: calc(var(--cw) / -2); overflow: hidden; border-radius: 10px; will-change: transform; outline: 1px solid var(--line); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.45); }
+.card { --cw: min(480px, 86vw); position: absolute; left: 50%; top: 20px; width: var(--cw); height: calc(100% - 40px); margin-left: calc(var(--cw) / -2); border-radius: 12px; will-change: transform; box-shadow: 0 26px 44px -26px rgba(0, 0, 0, 0.5); }
+/* a boarding pass: main panel, then a stub behind a perforation with a notch bitten out of each edge */
+.tix { --perf: 70%; --notch: 11px; position: absolute; inset: 0; display: flex; border-radius: inherit; overflow: hidden;
+  -webkit-mask: radial-gradient(circle var(--notch) at var(--perf) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at var(--perf) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle var(--notch) at var(--perf) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--notch) at var(--perf) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.tix .main { position: relative; width: var(--perf); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 16px 20px 14px; overflow: hidden; }
+.tix .stub { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 16px 14px 14px 16px; border-left: 2px dashed color-mix(in srgb, currentColor 28%, transparent); }
+/* the route: a dashed flight path with the plane halfway along */
+.tix .route { flex: 1; min-width: 40px; display: flex; align-items: center; gap: 5px; margin-bottom: 2px; opacity: 0.6; }
+.tix .route i { flex: 1; height: 1.5px; background: linear-gradient(90deg, currentColor 50%, transparent 0) 0 0 / 7px 100% repeat-x; }
+.tix .barcode { display: block; height: 30px; opacity: 0.75; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 7px, currentColor 7px 10px, transparent 10px 11px, currentColor 11px 12px, transparent 12px 15px); }
 /* screenshots take the card's own colour: their light and dark stay, their hues give way to the palette */
-.card img { width: 100%; height: 100%; object-fit: cover; object-position: top; mix-blend-mode: luminosity; filter: contrast(1.05); }
-/* a repo card: a hairline header like GitHub's, a "Public" pill and a language dot */
-.card .repo > div:first-child { padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.card img { width: 100%; height: 100%; object-fit: cover; object-position: top center; mix-blend-mode: luminosity; filter: contrast(1.05); }
 .card .pill { padding: 1px 8px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 999px; font-size: 11px; opacity: 0.8; }
-.card .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+.card .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+@media (max-width: 640px) {
+  .tix { --perf: 66%; }
+  .tix .main { padding: 16px 14px; }
+  .tix .leg { gap: 6px; }
+  .tix .fv { font-size: 16px; }
+  .tix .route { min-width: 22px; gap: 3px; }
+  .tix .stub { padding: 16px 12px 14px 14px; }
+}
 .dets { display: grid; }
 .dets > * { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
 .dets > .cur { visibility: visible; opacity: 1; animation: det 320ms var(--ease-out); }
