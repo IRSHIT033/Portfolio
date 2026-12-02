@@ -2,23 +2,25 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 
-// two paragraphs: how I've grown, then what it keeps teaching me
+// the claim at display size, then two columns under it: how I got here, and what it taught me
 const STATEMENT: [text: string, cls: string][][] = [
   [
-    ["I've spent the last few years learning whatever the problem in front of me needed: databases, infrastructure, and now how models run on hardware.", ""],
     ["A generalist by range,", "acc"],
     ["a specialist at", ""],
     ["solving problems.", "serif text-[var(--bone)]"],
   ],
   [
-    ["Every engineering decision is a tradeoff.", ""],
-    ["There's no best architecture,", "acc"],
-    ["only the one your system can", ""],
-    ["live with.", "serif text-[var(--bone)]"],
+    ["Over the last few years I've followed my curiosity across the layers of engineering: databases and distributed systems, cloud infrastructure, ML inference and blockchain. I enjoy unfamiliar territory, finding the gaps worth solving and building around them.", ""],
+  ],
+  [
+    ["Everything comes at a cost. Every decision is a tradeoff: performance versus complexity, scale versus cost, flexibility versus simplicity.", ""],
+    ["There's no perfect architecture,", "acc"],
+    ["only deliberate tradeoffs and systems built around", ""],
+    ["what matters most.", "serif text-[var(--bone)]"],
   ],
 ];
 // a small label above each paragraph after the first
-const LABELS = ["What it taught me"];
+const LABELS = ["The last few years", "What it taught me"];
 const PARAS = STATEMENT.map((p) => p.flatMap(([text, cls]) => text.split(" ").map((w) => ({ w, cls }))));
 const COUNT = PARAS.flat().length;
 const START = PARAS.map((_, i) => PARAS.slice(0, i).flat().length); // index of each paragraph's first word

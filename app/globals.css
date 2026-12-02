@@ -98,9 +98,10 @@ body { margin: 0; }
 /* the circle that opens from the mask onto the dark scene that follows */
 /* the statement: the intro at display size on a readable line length, then the lesson as a smaller second beat */
 .iris > .wrap { width: 100%; } /* stay on the column's left edge, not centred in the circle */
-.stmt { display: flex; flex-direction: column; gap: clamp(28px, 5vh, 48px); font-weight: 400; letter-spacing: -0.03em; }
-.stmt .s0 { max-width: 19em; font-size: clamp(25px, 3.1vw, 44px); line-height: 1.12; text-wrap: pretty; }
-.stmt .s1 { max-width: 27em; font-size: clamp(19px, 1.9vw, 27px); line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; }
+.stmt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 5vh, 48px) clamp(32px, 5vw, 72px); font-weight: 400; letter-spacing: -0.02em; }
+.stmt .s0 { grid-column: 1 / -1; max-width: 15em; font-size: clamp(34px, min(4.6vw, 8vh), 64px); line-height: 1.05; letter-spacing: -0.035em; text-wrap: balance; }
+.stmt .s1, .stmt .s2 { max-width: 30em; font-size: clamp(16px, min(1.45vw, 2.7vh), 20px); line-height: 1.5; text-wrap: pretty; }
+@media (max-width: 760px) { .stmt { grid-template-columns: minmax(0, 1fr); } }
 .stmt .lbl { display: block; margin-bottom: 12px; color: var(--signal); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }
 .iris { position: absolute; inset: 0 0 calc(var(--hero-h) - 100svh); z-index: 3; display: flex; align-items: center; padding-top: var(--nav-h); padding-bottom: calc(100svh - var(--hero-h)); }
 .name { margin: 0; white-space: nowrap; font-variation-settings: "opsz" 96, "wdth" 100; font-size: clamp(36px, 4.8vw, 68px); font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
