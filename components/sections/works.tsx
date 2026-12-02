@@ -1,32 +1,25 @@
 "use client";
 
 import { useMotionValueEvent, useScroll } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { scrollPage } from "@/components/smooth-scroll";
 import { arrowKeys, Stepper } from "@/components/ui/stepper";
+import { usePinned } from "@/components/ui/use-pinned";
 import { works } from "@/lib/content";
 import { clamp, pad } from "@/lib/site";
 
 const N = works.length;
-// pin only where there is room for it and the visitor has not asked for less motion
-const PIN_QUERY = "(min-width: 900px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
 
 
 // Beat 3: the section pins and vertical scroll turns the carousel, one project per stop.
 // Without the pin (phones, short windows, reduced motion) the arrows and keys turn it instead.
 export function Works() {
   const ref = useRef<HTMLElement>(null);
-  const [pinned, setPinned] = useState(false);
+  const pinned = usePinned();
   const [pos, setPos] = useState(0);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  useEffect(() => {
-    const mq = window.matchMedia(PIN_QUERY), sync = () => setPinned(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
   useMotionValueEvent(scrollYProgress, "change", (v) => { if (pinned) setPos(v * (N - 1)); });
 
   const cur = clamp(Math.round(pos), 0, N - 1);

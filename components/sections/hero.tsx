@@ -3,6 +3,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 
+import { Statement } from "@/components/ui/statement";
 import { Oni } from "@/components/visuals/oni";
 
 const NAME = "Irshit Mukherjee";
@@ -11,17 +12,21 @@ const NAME = "Irshit Mukherjee";
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion();
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const maskScale = useTransform(p, [0, 1], [1, 0.72]);
-  const maskY = useTransform(p, [0, 1], [0, -50]);
-  const maskO = useTransform(p, [0, 0.7, 1], [1, 0.9, 0.55]);
-  const textY = useTransform(p, [0, 1], [0, -160]);
-  const textO = useTransform(p, [0, 0.55], [1, 0]);
+  // 0 to 1 across the pin: the name lifts away, the mask settles back, then a circle opens onto the next scene
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  // passed through a function so Motion keeps it in JS: its native scroll-timeline shortcut maps this tall pinned section backwards
+  const p = useTransform(scrollYProgress, (v) => v);
+  const maskScale = useTransform(p, [0, 1], [1, 0.62]);
+  const maskY = useTransform(p, [0, 1], [0, -40]);
+  const textY = useTransform(p, [0, 0.5], [0, -140]);
+  const textO = useTransform(p, [0, 0.4], [1, 0]);
+  const iris = useTransform(p, [0.3, 0.62], ["circle(0% at 50% 42%)", "circle(100% at 50% 42%)"]);
+  const words = useTransform(p, [0.6, 0.97], [0, 1]);
 
   return (
     <section id="top" ref={ref} className="hero-pin">
       <div className="hero1">
-        <motion.div className="onibox" style={still ? undefined : { scale: maskScale, y: maskY, opacity: maskO }}>
+        <motion.div className="onibox" style={still ? undefined : { scale: maskScale, y: maskY }}>
           <Oni />
         </motion.div>
         <motion.div className="wrap lay" style={still ? undefined : { y: textY, opacity: textO }}>
@@ -45,6 +50,7 @@ export function Hero() {
             </div>
           </div>
         </motion.div>
+        {!still && <motion.div className="iris deep" style={{ clipPath: iris }}><div className="wrap"><Statement progress={words} /></div></motion.div>}
       </div>
     </section>
   );

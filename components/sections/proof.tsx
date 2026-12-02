@@ -1,41 +1,24 @@
 "use client";
 
-import { motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import { useRef } from "react";
 
+import { Statement } from "@/components/ui/statement";
 import { stats } from "@/lib/content";
 import { pad } from "@/lib/site";
 
-const STATEMENT: [text: string, cls: string][] = [
-  ["I've spent the last few years making data-heavy systems fast and boring to run.", ""],
-  ["Now I'm going deep on how models actually run on hardware,", "acc"],
-  ["and writing it all down", ""],
-  ["in public.", "serif text-[var(--bone)]"],
-];
-const WORDS = STATEMENT.flatMap(([text, cls]) => text.split(" ").map((w) => ({ w, cls })));
 const DIGITS = "0123456789".split("");
 
-function Word({ p, i, cls, children }: { p: MotionValue<number>; i: number; cls: string; children: string }) {
-  const opacity = useTransform(p, [i / WORDS.length, (i + 1) / WORDS.length], [0.16, 1]);
-  return <motion.span className={cls} style={{ opacity }}>{children} </motion.span>;
-}
-
-// Beat 2: the statement lights up word by word as it crosses the screen, then the ledger prints.
+// Beat 2: the results print as a receipt. (The statement lights inside the hero's circle; with reduced motion it sits here instead.)
 export function Proof() {
-  const text = useRef<HTMLParagraphElement>(null);
   const ledger = useRef<HTMLDivElement>(null);
   const still = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: text, offset: ["start 85%", "end 45%"] });
   const shown = useInView(ledger, { once: true, amount: 0.4 });
 
   return (
-    <section className="sec py-[110px]">
+    <section className="sec deep joined pb-[110px] pt-[calc(100svh-var(--hero-h)+24px)]">
       <div className="wrap flex flex-col gap-[88px]">
-        <p ref={text} className="disp t78 m-0 text-[clamp(30px,3.5vw,50px)] font-normal leading-[1.14] tracking-[-0.03em]">
-          {still
-            ? STATEMENT.map(([t, cls], i) => <span key={i} className={cls}>{t} </span>)
-            : WORDS.map(({ w, cls }, i) => <Word key={i} p={scrollYProgress} i={i} cls={cls}>{w}</Word>)}
-        </p>
+        {still && <Statement />}
         <div ref={ledger} className="ledger">
           <div className="lh"><span>Results</span><span>{pad(stats.length)} entries</span></div>
           {stats.map(([value, label], r) => {

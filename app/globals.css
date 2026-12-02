@@ -5,6 +5,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
   --nav-h: 82px;
+  --hero-h: clamp(560px, calc(100svh - var(--nav-h)), 760px); /* the hero stage; the section after it pads to match */
   --col: 1040px; /* the column every section sits in */
   --colw: min(var(--col), 100% - 2px);
   /* film grain: light specks for dark grounds, dark specks for light ones */
@@ -48,6 +49,8 @@ body { margin: 0; }
 }
 
 .sec { position: relative; border-top: 1px solid var(--line); }
+.sec.joined { border-top: 0; }
+.sec.joined::before { content: none; }
 /* bands are painted only inside the column, so the page shows beside them */
 .deep, .band { background: linear-gradient(var(--fill-c), var(--fill-c)) 50% 0 / var(--colw) 100% no-repeat; overflow: clip; }
 .deep { --fill-c: var(--ground); color: var(--bone); }
@@ -65,6 +68,13 @@ body { margin: 0; }
   }
 }
 @keyframes sharpen { from { filter: blur(12px); opacity: 0.15; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* "joined" sections continue the scene before them, so they do not open (and draw no line, below) */
+    .sec:not(.joined) { animation: open-in linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+  }
+}
+@keyframes open-in { from { clip-path: inset(0 max(6%, (100% - var(--col)) / 2 + 48px) 0 round 28px); } to { clip-path: inset(-12px 0 0 round 0); } }
 
 /* the column: hairline rails down the page, and a small square wherever a section line meets one */
 .pg::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: var(--colw); transform: translateX(-50%); border-left: 1px solid var(--line); border-right: 1px solid var(--line); pointer-events: none; z-index: 1; }
@@ -77,12 +87,14 @@ body { margin: 0; }
 @media (max-width: 640px) { .bar { gap: 14px; padding: 0 12px; } .bar nav { gap: 12px; font-size: 14px; } .bar .brand { display: none; } }
 
 /* hero: one stage. The mask fills it, the name is set across the bottom */
-.hero-pin { position: relative; --hero-h: clamp(560px, calc(100svh - var(--nav-h)), 760px); height: calc(var(--hero-h) + 55vh); }
-.hero1 { position: sticky; top: 0; height: var(--hero-h); overflow: hidden; }
+.hero-pin { position: relative; height: calc(var(--hero-h) + 170vh); }
+.hero1 { position: sticky; top: 0; height: var(--hero-h); overflow: clip visible; } /* clip sideways only, so the circle can reach the bottom of the window */
 .onibox { position: absolute; left: calc(50% - var(--colw) / 2); top: -70px; width: var(--colw); height: calc(var(--hero-h) - 40px); -webkit-mask-image: linear-gradient(#000 66%, transparent 92%); mask-image: linear-gradient(#000 66%, transparent 92%); }
 .onibox canvas { display: block; width: 100%; height: 100%; }
 .hero1 .lay { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 28px 24px 40px; pointer-events: none; }
 .hero1 .lay a { pointer-events: auto; }
+/* the circle that opens from the mask onto the dark scene that follows */
+.iris { position: absolute; inset: 0 0 calc(var(--hero-h) - 100svh); z-index: 3; display: flex; align-items: center; padding-top: var(--nav-h); padding-bottom: calc(100svh - var(--hero-h)); }
 .name { margin: 0; white-space: nowrap; font-variation-settings: "opsz" 96, "wdth" 100; font-size: clamp(36px, 4.8vw, 68px); font-weight: 600; letter-spacing: -0.02em; line-height: 1; }
 /* the one-sentence answer to "what does he do", read before anything else on the page */
 .lead { margin: 0; max-width: 30ch; font-size: clamp(22px, 2.5vw, 34px); font-weight: 450; line-height: 1.18; letter-spacing: -0.015em; color: var(--bone); text-wrap: balance; }
@@ -131,6 +143,8 @@ body { margin: 0; }
 .tag { display: inline-flex; padding: 5px 10px; border: 1px solid var(--line); font-size: 13px; color: var(--b78); }
 
 /* process: steps fill and light up as the section scrolls through */
+.proc-in { position: relative; padding: 96px 0; }
+.proc-in.pinned { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding: var(--nav-h) 0 0; }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin-top: 56px; }
 .step { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 32px 0; border-top: 2px solid var(--line); }
 .step::before { content: ""; position: absolute; left: 0; right: 24px; top: -2px; height: 2px; background: var(--bone); transform-origin: left; transform: scaleX(var(--f, 0)); }
