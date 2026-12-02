@@ -12,25 +12,23 @@ export const contact = {
   youtube: "https://www.youtube.com/@irshitmukherjee7943",
 };
 
-export const stats: [value: string, text: string][] = [
-  ["9×", "faster finance drill-down: 7 requests and 5.1 s became one ~550 ms call"],
-  ["1,400+", "unit and API tests, written test-first"],
-  ["70%", "faster API from Redis on hot reads and covering indexes"],
-  ["40%", "less ingestion time with Step Functions and parallel Lambdas"],
-];
 
 export type Work = {
   short: string; cat: string; place: string; year: string; metric: string; metricLabel: string;
   sketch: string[]; blurb: string; tone: "raise" | "accent" | "contrast"; img?: string;
+  /** "owner/name" on GitHub: the card becomes a repo card and the details link to it */
+  repo?: string; lang?: string;
 };
 
 export const works: Work[] = [
-  { short: "EV Telemetry", cat: "Data platform", place: "In production", year: "2026", metric: "56 → 7", metricLabel: "versioned tables pre-aggregated into data marts, so dashboards stop scanning raw telemetry", sketch: ["chargers", "Kafka", "Celery", "TimescaleDB"], blurb: "Raw EV-charger telemetry normalized into 56 temporally-versioned tables, then rolled up into 7 marts the dashboards actually read.", tone: "raise" },
+  { short: "Analytics platform", cat: "Built end to end", place: "In production", year: "2026", metric: "56 → 7", metricLabel: "versioned tables pre-aggregated into data marts, so dashboards stop scanning raw telemetry", sketch: ["Postgres", "+ TimescaleDB", "Kafka", "Celery"], blurb: "An analytics platform for EV-charger telemetry, built end to end: Postgres turned time-series by adding TimescaleDB as an extension, then 56 versioned tables rolled up into the 7 marts the dashboards read.", tone: "raise" },
   { short: "Drill-down 9×", cat: "Performance", place: "In production", year: "2026", metric: "9×", metricLabel: "7 requests and 5.1 s became one ~550 ms call, with a payload 11× smaller", sketch: ["7 requests", "one call", "covering index", "workers"], blurb: "A finance drill-down rebuilt from the query plans up: covering indexes, no N+1s, and PDF generation moved to background workers.", tone: "accent" },
   { short: "Text-to-SQL", cat: "LLM in production", place: "In production", year: "2026", metric: "348", metricLabel: "columns across 31 tables, every generated query validated before it runs", sketch: ["question", "schema", "validator", "stream"], blurb: "An agent that lets non-technical teams ask the data questions in plain English, with SQL validation and streamed answers.", tone: "contrast" },
   { short: "Repo Security", cat: "Security platform", place: "In production", year: "2026", metric: "12", metricLabel: "scope-gated tools behind bearer-token and OAuth auth", sketch: ["secrets", "CVEs", "SAST", "IaC"], blurb: "Scans every repository for secrets, dependency CVEs, SAST issues and IaC misconfiguration, exposed through scope-gated tools.", tone: "raise" },
   { short: "Retail Analytics", cat: "Multi-tenant SaaS", place: "In production", year: "2025", metric: "70%", metricLabel: "faster API on hot paths; ingestion time cut by 40%", sketch: ["64 endpoints", "23 tables", "Redis", "Fargate"], blurb: "Built and owned the multi-tenant backend for a retail sales and inventory analytics product, from auth to bulk ingestion.", tone: "accent" },
-  { short: "LSM-db", cat: "Storage engine in Go", place: "Side project", year: "2025", metric: "WAL", metricLabel: "plus SSTables, compaction and concurrent reads and writes", sketch: ["MemTable", "WAL", "SSTables", "compaction"], blurb: "A persistent key-value store built from scratch on a log-structured merge tree, the design behind RocksDB and Cassandra.", tone: "contrast" },
+  { short: "LSM-db", cat: "Storage engine in Go", place: "Side project", year: "2025", metric: "WAL", metricLabel: "plus SSTables, compaction and concurrent reads and writes", sketch: ["MemTable", "WAL", "SSTables", "compaction"], blurb: "A persistent key-value store built from scratch on a log-structured merge tree, the design behind RocksDB and Cassandra.", tone: "contrast", repo: "IRSHIT033/LSM-db", lang: "Go" },
+  { short: "Atlas", cat: "Load balancer in Go", place: "Side project", year: "2023", metric: "3", metricLabel: "balancing algorithms: round robin, weighted round robin and least connections", sketch: ["reverse proxy", "goroutines", "retries", "zap logs"], blurb: "Built out of curiosity to sit in front of my own microservices: a reverse proxy that spreads requests across backends, retries the ones that fail, and logs what matters.", tone: "accent", repo: "IRSHIT033/Atlas", lang: "Go" },
+  { short: "Decent Mail", cat: "Decentralised email", place: "Hacking Heist 2.0", year: "2022", metric: "P2P", metricLabel: "mail sent as smart contracts on Polygon, attachments kept on Filecoin", sketch: ["Solidity", "Polygon", "Filecoin", "React"], blurb: "A blockchain-based email service built with a team of four at a hackathon: every email is a smart contract, so users own their data.", tone: "raise", repo: "IRSHIT033/Hacking-Heist-2.0__Decent_mail", lang: "Solidity" },
   { short: "riftcut.pro", cat: "Solo product", place: "riftcut.pro", year: "2026", metric: "0 bytes", metricLabel: "uploaded: background removal, conversion and PDF editing all run in the browser", img: "/thumbs/5SACyNpBl9k.jpg", sketch: [], blurb: "A private file toolkit that never uploads your files: every tool runs client-side.", tone: "raise" },
 ];
 
@@ -41,24 +39,36 @@ export const caps = [
   { title: "Cloud & DevOps", line: "Shipping it safely: containers, Kubernetes, CI/CD and the dashboards that tell you it worked.", tags: ["AWS", "GKE · Kubernetes", "Terraform", "GitHub Actions", "Prometheus · Grafana"], note: "From my video on canary deployments on EKS." },
 ];
 
-// idea to production as a graph that builds itself on scroll. "from" are the parents a node grows out of;
-// "mini" nodes are the branches (options, tasks); "who" says how the work splits between me and AI
-export type FlowNode = { id: string; row: number; title: string; who: string; body?: string; from: string[]; mini?: boolean; pick?: boolean; list?: [string, string][]; loop?: string };
+// how a messy problem becomes owned, shipped work: a graph that builds itself on scroll. "from" are the parents a
+// node grows out of; "mini" nodes are the branches; "who" says how the work splits between me and AI (for minis, a
+// one-line note); "self" draws a loop on the node; "loop" sends a dashed line back to an earlier node
+export type FlowNode = {
+  id: string; row: number; icon: string; title: string; who: string; body?: string; from: string[];
+  mini?: boolean; pick?: boolean; list?: [string, string][]; self?: string; loop?: string; loopNote?: string;
+};
 export const flow: FlowNode[] = [
-  { id: "ask", row: 0, title: "Understand the problem", who: "I lead · AI questions me", body: "Who has it, what hurts, and the metric that says it worked.", from: [] },
-  { id: "spec", row: 1, title: "Write a short spec", who: "AI drafts · I edit hard", body: "Goal, out of scope, edge cases, done-criteria. The page every agent gets.", from: ["ask"] },
-  { id: "design", row: 2, title: "Design", who: "AI proposes · I decide", body: "Data model, APIs and how it fails, before any code.", from: ["spec"] },
-  { id: "a", row: 3, mini: true, title: "Approach A", who: "tradeoffs", from: ["design"] },
-  { id: "b", row: 3, mini: true, pick: true, title: "Approach B", who: "picked · ADR written", from: ["design"] },
-  { id: "c", row: 3, mini: true, title: "Approach C", who: "tradeoffs", from: ["design"] },
-  { id: "slice", row: 4, title: "Break it down", who: "I slice", body: "Tasks that each fit in one pull request, each with done-criteria.", from: ["b"] },
-  { id: "t1", row: 5, mini: true, title: "Task 1", who: "one PR", from: ["slice"] },
-  { id: "t2", row: 5, mini: true, title: "Task 2", who: "one PR", from: ["slice"] },
-  { id: "t3", row: 5, mini: true, title: "Task 3", who: "one PR", from: ["slice"] },
-  { id: "build", row: 6, title: "Build with guardrails", who: "Agents build · I'm in the loop", from: ["t1", "t2", "t3"], list: [["Skills", "playbooks per job"], ["Workflows", "spec → tests → PR"], ["Guardrails", "rules, hooks, limits"], ["Human in the loop", "I read every diff"]], body: "Tests come first: 1,400+ of them." },
-  { id: "ship", row: 7, title: "Ship and watch", who: "I approve · I watch", body: "Nothing merges or deploys without my sign-off. Then 5.1 s → 550 ms.", from: ["build"] },
-  { id: "keep", row: 8, title: "Maintain and improve", who: "Mine, long after", body: "Fix what drifts, keep it easy to change, write down what I learned.", from: ["ship"], loop: "ask" },
+  { id: "mess", row: 0, icon: "inbox", title: "A messy problem lands", who: "vague ask · real pain", body: "A ticket, a Slack thread, a \"this feels slow\". Nothing is scoped yet.", from: [] },
+  { id: "graph", row: 1, mini: true, icon: "graph", title: "Context graph", who: "the ontology of services, data and owners", from: ["mess"] },
+  { id: "notes", row: 1, mini: true, icon: "notes", title: "Meeting notes", who: "AI-captured decisions and open questions", from: ["mess"] },
+  { id: "log", row: 1, mini: true, icon: "log", title: "Decision log", who: "ADRs: what we chose, and why", from: ["mess"] },
+  { id: "ask", row: 2, icon: "target", title: "Understand the problem", who: "I lead · AI questions me", body: "Who has it, what hurts, and the one metric that says it's fixed.", from: ["graph", "notes", "log"] },
+  { id: "storm", row: 3, icon: "bulb", title: "Brainstorm with AI", who: "AI proposes · I decide", body: "Two or three approaches, each with its tradeoff, argued out loud.", from: ["ask"] },
+  { id: "a", row: 4, mini: true, icon: "option", title: "Approach A", who: "tradeoffs", from: ["storm"] },
+  { id: "b", row: 4, mini: true, pick: true, icon: "option", title: "Approach B", who: "picked · ADR written", from: ["storm"] },
+  { id: "c", row: 4, mini: true, icon: "option", title: "Approach C", who: "tradeoffs", from: ["storm"] },
+  { id: "scope", row: 5, icon: "scope", title: "Scope it", who: "I draw the line", body: "A one-page spec.md: the goal, what's out, edge cases, done-criteria. Then tasks that each fit one PR.", from: ["b"] },
+  { id: "t1", row: 6, mini: true, icon: "pr", title: "Task 1", who: "one PR · its own spec", from: ["scope"] },
+  { id: "t2", row: 6, mini: true, icon: "pr", title: "Task 2", who: "one PR · its own spec", from: ["scope"] },
+  { id: "t3", row: 6, mini: true, icon: "pr", title: "Task 3", who: "one PR · its own spec", from: ["scope"] },
+  {
+    id: "build", row: 7, icon: "loop", title: "Build in the loop", who: "Agents build · I'm in the loop", from: ["t1", "t2", "t3"], self: "plan → act → check, until green",
+    list: [["CLAUDE.md", "project rules and context"], ["AGENTS.md", "how agents work in this repo"], ["skills/*.md", "my playbooks, one per kind of job"], ["hooks", "checks on every edit"], ["Human in the loop", "I read every diff"]],
+    body: "Tests come first: 1,400+ of them.",
+  },
+  { id: "ship", row: 8, icon: "rocket", title: "Ship and watch", who: "I approve · I watch", body: "Nothing merges or deploys without my sign-off. Then 5.1 s → 550 ms.", from: ["build"] },
+  { id: "keep", row: 9, icon: "wrench", title: "Maintain and improve", who: "Mine, long after", body: "Fix what drifts, keep it easy to change. What I learn goes back into the context graph and notes.", from: ["ship"], loop: "graph", loopNote: "what I learn → back into context" },
 ];
+
 
 
 export type Item = { title: string; date: string; kind: "Video" | "Short" | "Hashnode" | "Medium"; url: string };

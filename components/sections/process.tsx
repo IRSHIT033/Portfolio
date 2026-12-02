@@ -3,6 +3,7 @@
 import { useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { Icon } from "@/components/ui/icon";
 import { flow } from "@/lib/content";
 import { pad } from "@/lib/site";
 
@@ -23,9 +24,30 @@ const link = (a: Box, b: Box) => {
   const s = Math.sign(x2 - x1);
   return `M${x1} ${y1}V${ym - R}Q${x1} ${ym} ${x1 + s * R} ${ym}H${x2 - s * R}Q${x2} ${ym} ${x2} ${ym + R}V${y2}`;
 };
+// out of a node's right side and back into it higher up: the agent loop
+const selfLoop = ({ x, y, w, h }: Box) => {
+  const r = x + w, lo = y + h * 0.62, hi = y + h * 0.3, o = r + 34;
+  return `M${r} ${lo}H${o - R}Q${o} ${lo} ${o} ${lo - R}V${hi + R}Q${o} ${hi} ${o - R} ${hi}H${r + 6}`;
+};
+// out of the last node's left side, up the canvas edge, and into an earlier node's left side
+const backLoop = (a: Box, b: Box) => {
+  const y1 = a.y + a.h / 2, y2 = b.y + b.h / 2, x = 18;
+  return `M${a.x} ${y1}H${x + R}Q${x} ${y1} ${x} ${y1 - R}V${y2 + R}Q${x} ${y2} ${x + R} ${y2}H${b.x - 6}`;
+};
 
-// Beat 4: idea to production as a graph that builds itself. As you scroll, each node is created in turn:
-// the connector draws out of its parent, then the node pops off the end of it. Scrolling up takes it apart.
+// A connector: drawn once out of its parent, then data keeps flowing along it in the direction of the work
+function Wire({ d, on, dim, ports }: { d: string; on: boolean; dim?: boolean; ports?: [number, number][] }) {
+  return (
+    <g className={"edge" + (on ? " on" : "") + (dim ? " dim" : "")}>
+      <path className="line" d={d} pathLength={1} />
+      <path className="data-flow" d={d} markerEnd="url(#flow-head)" />
+      {ports?.map(([cx, cy], i) => <circle key={i} cx={cx} cy={cy} r={3.5} />)}
+    </g>
+  );
+}
+
+// Beat 4: how a messy problem becomes owned work, as a graph that builds itself once as you scroll. Each node is
+// created in turn: its connector draws out of the parent, then the node pops off the end. Once built it stays built.
 export function Process() {
   const graph = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<string, HTMLElement>());
@@ -33,6 +55,7 @@ export function Process() {
   const [boxes, setBoxes] = useState<Map<string, Box>>(new Map());
   const [target, setTarget] = useState(0);
   const [shown, setShown] = useState(0);
+  const [live, setLive] = useState(false);
   const { scrollY } = useScroll();
 
   // where every node sits, for the connectors. Offsets ignore the pop transforms, so they are the resting layout
@@ -43,56 +66,59 @@ export function Process() {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(g);
-    return () => ro.disconnect();
+    // the flowing data only runs while the graph is on screen
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting));
+    io.observe(g);
+    return () => { ro.disconnect(); io.disconnect(); };
   }, []);
 
-  // how many nodes the scroll has reached
+  // how far the scroll has reached. It only grows: the graph is built once, and scrolling back up keeps it
   const reach = () => {
     const g = graph.current;
     if (!g) return;
     const top = g.getBoundingClientRect().top, line = window.innerHeight * AT;
-    setTarget(flow.filter((n) => top + (els.current.get(n.id)?.offsetTop ?? 1e9) < line).length);
+    const n = flow.filter((x) => top + (els.current.get(x.id)?.offsetTop ?? 1e9) < line).length;
+    setTarget((t) => Math.max(t, n));
   };
   useMotionValueEvent(scrollY, "change", reach);
   useEffect(reach, []);
 
   // nodes are created one at a time, so even a fast scroll builds the graph in order instead of all at once
   useEffect(() => {
-    if (still || shown === target) return;
-    const t = setTimeout(() => setShown((s) => s + Math.sign(target - s)), shown < target ? 120 : 45);
+    if (still || shown >= target) return;
+    const t = setTimeout(() => setShown((s) => s + 1), 120);
     return () => clearTimeout(t);
   }, [shown, target, still]);
 
   const made = (id: string) => still || (order.get(id) ?? 0) < shown;
   const picked = !!after && made(after.id);
   const lp = loop && boxes.get(loop.id), lt = loop?.loop && boxes.get(loop.loop);
+  const dims = (n: (typeof flow)[number]) => picked && n.row === pick?.row && !n.pick;
 
   return (
     <section id="process" className="sec deep pt-24 pb-28 max-sm:pt-16 max-sm:pb-20">
       <div className="wrap">
         <h2 className="disp h2">How I <span className="serif">own the work</span></h2>
-        <p className="t78 m-0 mt-5 max-w-[560px] text-[19px] leading-[1.45]">From idea to production. AI helps at every step; the ownership never leaves me.</p>
-        <div ref={graph} className="graph mt-14" role="list">
+        <p className="t78 m-0 mt-5 max-w-[600px] text-[19px] leading-[1.45]">When a messy problem lands, this is how I scope it out, build it with agents, and keep owning it after it ships.</p>
+        <div ref={graph} className={"graph mt-14" + (live ? " live" : "")} role="list">
           <svg className="edges" aria-hidden="true">
+            <defs>
+              <marker id="flow-head" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0.5L7 4L0 7.5z" />
+              </marker>
+            </defs>
             {flow.flatMap((n) => n.from.map((p) => {
               const a = boxes.get(p), b = boxes.get(n.id);
               if (!a || !b) return null;
-              return (
-                <g key={p + n.id} className={"edge" + (made(n.id) ? " on" : "") + (picked && n.row === pick?.row && !n.pick ? " dim" : "")}>
-                  <path d={link(a, b)} pathLength={1} />
-                  <circle cx={a.x + a.w / 2} cy={a.y + a.h} r={3.5} />
-                  <circle cx={b.x + b.w / 2} cy={b.y} r={3.5} />
-                </g>
-              );
+              return <Wire key={p + n.id} d={link(a, b)} on={made(n.id)} dim={dims(n)} ports={[[a.x + a.w / 2, a.y + a.h], [b.x + b.w / 2, b.y]]} />;
             }))}
-            {lp && lt && (
-              <path
-                className={"back" + (made(loop!.id) ? " on" : "")}
-                d={`M${lp.x} ${lp.y + lp.h / 2}H${18 + R}Q18 ${lp.y + lp.h / 2} 18 ${lp.y + lp.h / 2 - R}V${lt.y + lt.h / 2 + R}Q18 ${lt.y + lt.h / 2} ${18 + R} ${lt.y + lt.h / 2}H${lt.x}`}
-              />
-            )}
+            {flow.filter((n) => n.self).map((n) => {
+              const b = boxes.get(n.id);
+              return b ? <g key={"self" + n.id} className="selfw"><Wire d={selfLoop(b)} on={made(n.id)} /></g> : null;
+            })}
+            {lp && lt && <g className="back"><Wire d={backLoop(lp, lt)} on={made(loop!.id)} /></g>}
           </svg>
-          {lp && lt && <span className={"backnote data" + (made(loop!.id) ? " on" : "")} style={{ top: (lp.y + lt.y + lt.h) / 2 }}>notes → the next problem</span>}
+          {lp && lt && <span className={"backnote data" + (made(loop!.id) ? " on" : "")} style={{ top: (lp.y + lt.y + lt.h) / 2 }}>{loop!.loopNote}</span>}
           {rows.map((row, r) => (
             <div key={r} className={"grow" + (row[0].mini ? " minis" : "")}>
               {row.map((n) => (
@@ -100,20 +126,22 @@ export function Process() {
                   key={n.id}
                   ref={(el) => { if (el) els.current.set(n.id, el); else els.current.delete(n.id); }}
                   role="listitem"
-                  className={"node" + (n.mini ? " mini" : "") + (made(n.id) ? " on" : "") + (picked && n.pick ? " pick" : "") + (picked && n.row === pick?.row && !n.pick ? " dim" : "")}
+                  className={"node" + (n.mini ? " mini" : "") + (made(n.id) ? " on" : "") + (picked && n.pick ? " pick" : "") + (dims(n) ? " dim" : "")}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="ic data" aria-hidden="true">{n.mini ? (picked && n.pick ? "✓" : "·") : num.get(n.id)}</span>
-                    <span className="flex min-w-0 flex-col">
+                  <div className="flex items-start gap-3">
+                    <span className="ic"><Icon name={picked && n.pick ? "check" : n.icon} size={n.mini ? 15 : 18} /></span>
+                    <span className="flex min-w-0 flex-1 flex-col">
                       <span className="disp nm">{n.title}</span>
                       <span className="data t56 who">{n.who}</span>
                     </span>
+                    {!n.mini && <span className="data t56 text-[11px]">{num.get(n.id)}</span>}
                   </div>
                   {n.list && (
                     <ul className="lst">
-                      {n.list.map(([k, v]) => <li key={k}><span>{k}</span><span className="t56">{v}</span></li>)}
+                      {n.list.map(([k, v]) => <li key={k}><span className={k.includes(".") ? "data file" : ""}>{k}</span><span className="t56">{v}</span></li>)}
                     </ul>
                   )}
+                  {n.self && <span className="data selfnote">⟲ {n.self}</span>}
                   {n.body && <p className="t78 m-0 text-[14px] leading-[1.45]">{n.body}</p>}
                 </article>
               ))}

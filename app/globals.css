@@ -106,16 +106,6 @@ body { margin: 0; }
 @keyframes fade { from { opacity: 0; filter: blur(10px); } }
 @media (max-width: 900px) { .onibox { top: -10px; height: 460px; } }
 
-/* ledger: results as a receipt with dotted leaders */
-.ledger { border: 1px dashed var(--b56); font-family: var(--font-mono), ui-monospace, monospace; font-size: 13px; text-transform: uppercase; letter-spacing: 0.02em; }
-.ledger .lh { display: flex; justify-content: space-between; padding: 16px 24px; border-bottom: 1px dashed var(--b56); color: var(--b56); }
-.ledger .lr { display: flex; align-items: baseline; gap: 16px; padding: 18px 24px; transition: background-color 200ms ease; }
-.ledger .lr + .lr { border-top: 1px solid var(--line); }
-.ledger .lr p { margin: 0; max-width: 56%; line-height: 1.5; color: var(--b78); }
-.ledger .lr i { flex: 1; min-width: 24px; border-bottom: 2px dotted var(--b56); opacity: 0.6; transform: translateY(-4px); }
-.ledger .num { font-size: 40px; font-weight: 500; letter-spacing: -0.04em; line-height: 1; text-transform: none; color: var(--signal); }
-@media (hover: hover) and (pointer: fine) { .ledger .lr:hover { background: color-mix(in srgb, var(--bone) 6%, transparent); } }
-@media (max-width: 700px) { .ledger .lr { flex-wrap: wrap; } .ledger .lr p { max-width: 100%; } .ledger .lr i { display: none; } }
 .col { display: inline-block; height: 1em; overflow: hidden; line-height: 1em; vertical-align: top; }
 .ostrip { display: flex; flex-direction: column; transition: transform 1.8s var(--ease-out); }
 .ostrip span { display: block; height: 1em; line-height: 1em; }
@@ -128,6 +118,10 @@ body { margin: 0; }
 .stage { position: relative; width: 100%; max-width: var(--col); height: clamp(260px, 40vh, 330px); margin: -36px auto 0; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
 .card { --cw: min(460px, 84vw); position: absolute; left: 50%; top: 20px; width: var(--cw); height: calc(100% - 40px); margin-left: calc(var(--cw) / -2); overflow: hidden; border-radius: 10px; will-change: transform; outline: 1px solid var(--line); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.45); }
 .card img { width: 100%; height: 100%; object-fit: cover; }
+/* a repo card: a hairline header like GitHub's, a "Public" pill and a language dot */
+.card .repo > div:first-child { padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.card .pill { padding: 1px 8px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 999px; font-size: 11px; opacity: 0.8; }
+.card .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: 0.7; }
 .det { animation: det 320ms var(--ease-out); }
 @keyframes det { from { opacity: 0; transform: translateY(6px); } }
 
@@ -147,16 +141,23 @@ body { margin: 0; }
    between them in an SVG underneath; each connector draws out of its parent and the node pops off its end */
 .graph { position: relative; display: flex; flex-direction: column; align-items: center; gap: 48px; padding: 36px 24px 40px 56px; border: 1px solid var(--line); border-radius: 16px; background: radial-gradient(circle, color-mix(in srgb, var(--bone) 13%, transparent) 1px, transparent 1.5px) 0 0 / 22px 22px; }
 .edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.edge path, .back { fill: none; stroke: color-mix(in srgb, var(--bone) 34%, transparent); stroke-width: 1.5; }
-.edge path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 260ms var(--ease-out), stroke 300ms ease; }
+.edge path { fill: none; stroke-width: 1.5; }
+.edge .line { stroke: color-mix(in srgb, var(--bone) 30%, transparent); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 260ms var(--ease-out), stroke 300ms ease; }
+/* data flowing along a drawn connector, parent to child; paused while the graph is off screen */
+.edge .data-flow { stroke: var(--signal); stroke-dasharray: 3 11; opacity: 0; transition: opacity 300ms ease; animation: flow 1100ms linear infinite paused; }
+.graph.live .edge .data-flow { animation-play-state: running; }
+.edge.on .data-flow { opacity: 0.9; transition-delay: 280ms; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+#flow-head path { fill: var(--signal); }
 .edge circle { fill: var(--ground); stroke: color-mix(in srgb, var(--bone) 45%, transparent); stroke-width: 1.5; opacity: 0; transition: opacity 150ms ease; }
-.edge.on path { stroke-dashoffset: 0; }
+.edge.on .line { stroke-dashoffset: 0; }
 .edge.on circle { opacity: 1; }
 .edge.on circle:last-of-type { transition-delay: 200ms; }
-.edge.dim path { stroke: color-mix(in srgb, var(--bone) 14%, transparent); }
+.edge.dim .line { stroke: color-mix(in srgb, var(--bone) 14%, transparent); }
+.edge.dim .data-flow { opacity: 0.12; }
 /* the way back: what I learn maintaining it becomes the context for the next problem */
-.back { stroke-dasharray: 4 6; opacity: 0; transition: opacity 500ms ease 300ms; }
-.back.on { opacity: 1; }
+.back .line { stroke-dasharray: 4 6; stroke-dashoffset: 0; opacity: 0; transition: opacity 500ms ease 300ms; }
+.back .on .line { opacity: 1; }
 .backnote { position: absolute; left: 18px; transform: translate(-50%, -50%) rotate(-90deg); padding: 2px 8px; background: var(--ground); color: var(--signal); font-size: 11px; white-space: nowrap; opacity: 0; transition: opacity 400ms ease 500ms; }
 .backnote.on { opacity: 1; }
 .grow { display: flex; justify-content: center; gap: 20px; width: 100%; }
@@ -166,7 +167,9 @@ body { margin: 0; }
 .node.mini { width: 190px; padding: 10px 12px; }
 .node.pick { border-color: var(--signal); }
 .node.dim { opacity: 0.45; }
-.node .ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--signal) 18%, transparent); color: var(--signal); font-size: 12px; }
+.node .ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--signal) 18%, transparent); color: var(--signal); }
+.node .selfnote { color: var(--signal); font-size: 11.5px; }
+.node .lst .file { color: var(--bone); font-size: 13px; }
 .node.mini .ic { width: 24px; height: 24px; border-radius: 7px; }
 .node.pick .ic { background: var(--signal); color: var(--ground); }
 .node .nm { font-size: 19px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
@@ -251,7 +254,7 @@ body { margin: 0; }
   .stage { height: 280px; margin-top: 4px; }
   /* phones: no room for the way back on the left; branches share the width */
   .graph { gap: 36px; padding: 24px 12px 28px; }
-  .back, .backnote { display: none; }
+  .back, .backnote, .selfw { display: none; }
   .grow.minis { gap: 8px; }
   .node.mini { flex: 1 1 0; min-width: 0; padding: 9px 9px; }
   .node.mini .ic { display: none; }

@@ -44,7 +44,10 @@ export function Series() {
   return (
     <section id="series" className="sec band raise pt-[72px] pb-20">
       <div className="wrap flex items-center justify-between gap-4">
-        <h2 className="disp h2">Series <span className="serif">to binge</span></h2>
+        <div className="flex flex-col gap-3">
+          <h2 className="disp h2">Series <span className="serif">to binge</span></h2>
+          <p className="t78 m-0 max-w-[520px] text-[17px] leading-[1.45]">My YouTube videos and blog posts, curated into series. Open a folder to watch or read it in order.</p>
+        </div>
         <Stepper index={cur} count={N} onGo={go} noun="series" />
       </div>
       <div className="wrap mt-10">
