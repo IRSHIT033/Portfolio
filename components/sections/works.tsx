@@ -78,7 +78,6 @@ export function Works() {
   };
   // a sideways swipe or drag on the cards steps the carousel
   const swipe = useRef<number | null>(null);
-  const w = works[cur];
 
   return (
     <section id="work" ref={ref} className="sec" style={pinned ? { height: `calc(100vh + ${(N - 1) * 55}vh)` } : undefined}>
@@ -108,16 +107,21 @@ export function Works() {
           {works.map((x, i) => <Card key={x.short} x={x} i={i} pos={pos} />)}
         </div>
         <div className="wrap mt-5 w-full">
-          <div key={cur} className="det grid items-start gap-x-16 gap-y-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-3">
-              <span className="t56">{w.cat} · {w.place}</span>
-              <p className="m-0 text-[clamp(18px,1.7vw,24px)] leading-[1.35] tracking-[-0.01em]">{w.blurb}</p>
-              {w.repo && <a className="cta self-start text-[15px]" href={`https://github.com/${w.repo}`} target="_blank" rel="noopener"><span className="mr-2 inline-flex"><GitHubMark /></span>View on GitHub ↗</a>}
-            </div>
-            <div className="flex flex-col gap-2">
-              <span className="disp acc text-[44px] font-medium">{w.metric}</span>
-              <span className="t78 max-w-[340px] text-[15px]">{w.metricLabel}</span>
-            </div>
+          {/* every project's details share one cell, so the block is always as tall as the longest and nothing shifts as you scroll */}
+          <div className="dets">
+            {works.map((w, i) => (
+              <div key={w.short} aria-hidden={i !== cur} className={"grid items-start gap-x-16 gap-y-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" + (i === cur ? " cur" : "")}>
+                <div className="flex flex-col gap-3">
+                  <span className="t56">{w.cat} · {w.place}</span>
+                  <p className="m-0 text-[clamp(18px,1.7vw,24px)] leading-[1.35] tracking-[-0.01em]">{w.blurb}</p>
+                  {w.repo && <a className="cta self-start text-[15px]" href={`https://github.com/${w.repo}`} target="_blank" rel="noopener"><span className="mr-2 inline-flex"><GitHubMark /></span>View on GitHub ↗</a>}
+                </div>
+                <div className="flex flex-col gap-2">
+                  <span className="disp acc text-[44px] font-medium">{w.metric}</span>
+                  <span className="t78 max-w-[340px] text-[15px]">{w.metricLabel}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

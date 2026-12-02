@@ -126,7 +126,7 @@ export function Process() {
                   key={n.id}
                   ref={(el) => { if (el) els.current.set(n.id, el); else els.current.delete(n.id); }}
                   role="listitem"
-                  className={"node" + (n.mini ? " mini" : "") + (made(n.id) ? " on" : "") + (picked && n.pick ? " pick" : "") + (dims(n) ? " dim" : "")}
+                  className={"node" + (n.mini ? " mini" : "") + (n.items ? " group" : "") + (made(n.id) ? " on" : "") + (picked && n.pick ? " pick" : "") + (dims(n) ? " dim" : "")}
                 >
                   <div className="flex items-start gap-3">
                     <span className="ic"><Icon name={picked && n.pick ? "check" : n.icon} size={n.mini ? 15 : 18} /></span>
@@ -136,6 +136,16 @@ export function Process() {
                     </span>
                     {!n.mini && <span className="data t56 text-[11px]">{num.get(n.id)}</span>}
                   </div>
+                  {n.items && (
+                    <div className="subs">
+                      {n.items.map((s, k) => (
+                        <div key={s.title} className="sub" style={{ "--k": k } as React.CSSProperties}>
+                          <span className="ic"><Icon name={s.icon} size={15} /></span>
+                          <span className="flex min-w-0 flex-col"><span className="disp nm">{s.title}</span><span className="data t56 who">{s.who}</span></span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {n.list && (
                     <ul className="lst">
                       {n.list.map(([k, v]) => <li key={k}><span className={k.includes(".") ? "data file" : ""}>{k}</span><span className="t56">{v}</span></li>)}

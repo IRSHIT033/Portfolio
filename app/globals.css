@@ -122,7 +122,9 @@ body { margin: 0; }
 .card .repo > div:first-child { padding-bottom: 14px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
 .card .pill { padding: 1px 8px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 999px; font-size: 11px; opacity: 0.8; }
 .card .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; opacity: 0.7; }
-.det { animation: det 320ms var(--ease-out); }
+.dets { display: grid; }
+.dets > * { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.dets > .cur { visibility: visible; opacity: 1; animation: det 320ms var(--ease-out); }
 @keyframes det { from { opacity: 0; transform: translateY(6px); } }
 
 /* capabilities: four boxed cells */
@@ -165,6 +167,13 @@ body { margin: 0; }
 /* pops off the end of its connector once the line has drawn */
 .node.on { opacity: 1; transform: none; transition: opacity 200ms ease 170ms, transform 480ms cubic-bezier(0.34, 1.45, 0.64, 1) 170ms, border-color 300ms ease; }
 .node.mini { width: 190px; padding: 10px 12px; }
+/* a container holding smaller ones: they pop in one after another once it exists */
+.node.group { width: min(680px, 100%); }
+.node .subs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.node .sub { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--bone) 4%, var(--ground)); opacity: 0; transform: scale(0.85); transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+.node.on .sub { opacity: 1; transform: none; transition: opacity 200ms ease, transform 460ms cubic-bezier(0.34, 1.45, 0.64, 1); transition-delay: calc(420ms + var(--k) * 110ms); }
+.node .sub .ic { width: 26px; height: 26px; border-radius: 7px; }
+.node .sub .nm { font-size: 15px; }
 .node.pick { border-color: var(--signal); }
 .node.dim { opacity: 0.45; }
 .node .ic { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: color-mix(in srgb, var(--signal) 18%, transparent); color: var(--signal); }
@@ -253,13 +262,17 @@ body { margin: 0; }
   .titles { font-size: clamp(40px, 13vw, 64px); margin-top: 16px; }
   .stage { height: 280px; margin-top: 4px; }
   /* phones: no room for the way back on the left; branches share the width */
-  .graph { gap: 36px; padding: 24px 12px 28px; }
+  .graph { gap: 36px; padding: 20px 8px 24px; }
   .back, .backnote, .selfw { display: none; }
-  .grow.minis { gap: 8px; }
-  .node.mini { flex: 1 1 0; min-width: 0; padding: 9px 9px; }
+  .grow.minis { gap: 6px; }
+  .node.mini { flex: 1 1 0; min-width: 0; padding: 8px; }
   .node.mini .ic { display: none; }
-  .node.mini .nm { font-size: 14px; }
+  .node.mini .nm { font-size: 13px; white-space: nowrap; }
   .node.mini .who { font-size: 10px; }
+  .node .subs { grid-template-columns: 1fr; }
+  /* lists stack: the name, then what it is, both left-aligned */
+  .node .lst li { flex-direction: column; gap: 2px; }
+  .node .lst li span:last-child { text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {

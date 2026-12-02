@@ -5,16 +5,16 @@ import { motion, useTransform, type MotionValue } from "motion/react";
 // two paragraphs: what I've done and where I'm headed, then what it taught me
 const STATEMENT: [text: string, cls: string][][] = [
   [
-    ["I've spent the last few years making data-heavy systems fast and boring to run.", ""],
-    ["Now I'm going deep on how models actually run on hardware,", "acc"],
-    ["and writing it all down", ""],
+    ["For the last few years I've built data-heavy backends and kept them fast.", ""],
+    ["Now I'm digging into how models actually run on hardware,", "acc"],
+    ["and writing about it", ""],
     ["in public.", "serif text-[var(--bone)]"],
   ],
   [
-    ["Along the way I learned that every engineering decision is a tradeoff.", ""],
-    ["No architecture is the best;", "acc"],
-    ["the right one is whatever your system can", ""],
-    ["tolerate.", "serif text-[var(--bone)]"],
+    ["The biggest lesson so far: every engineering decision is a tradeoff.", ""],
+    ["There's no best architecture,", "acc"],
+    ["only the one your system can", ""],
+    ["live with.", "serif text-[var(--bone)]"],
   ],
 ];
 const PARAS = STATEMENT.map((p) => p.flatMap(([text, cls]) => text.split(" ").map((w) => ({ w, cls }))));

@@ -45,13 +45,20 @@ export const caps = [
 export type FlowNode = {
   id: string; row: number; icon: string; title: string; who: string; body?: string; from: string[];
   mini?: boolean; pick?: boolean; list?: [string, string][]; self?: string; loop?: string; loopNote?: string;
+  /** smaller containers held inside this one */
+  items?: { icon: string; title: string; who: string }[];
 };
 export const flow: FlowNode[] = [
   { id: "mess", row: 0, icon: "inbox", title: "A messy problem lands", who: "vague ask · real pain", body: "A ticket, a Slack thread, a \"this feels slow\". Nothing is scoped yet.", from: [] },
-  { id: "graph", row: 1, mini: true, icon: "graph", title: "Context graph", who: "the ontology of services, data and owners", from: ["mess"] },
-  { id: "notes", row: 1, mini: true, icon: "notes", title: "Meeting notes", who: "AI-captured decisions and open questions", from: ["mess"] },
-  { id: "log", row: 1, mini: true, icon: "log", title: "Decision log", who: "ADRs: what we chose, and why", from: ["mess"] },
-  { id: "ask", row: 2, icon: "target", title: "Understand the problem", who: "I lead · AI questions me", body: "Who has it, what hurts, and the one metric that says it's fixed.", from: ["graph", "notes", "log"] },
+  {
+    id: "kb", row: 1, icon: "db", title: "Knowledge base", who: "I pull context · AI searches it", from: ["mess"],
+    items: [
+      { icon: "graph", title: "Context graphs", who: "the ontology of services, data and owners" },
+      { icon: "log", title: "Decision logs", who: "ADRs: what we chose, and why" },
+      { icon: "notes", title: "Meeting notes", who: "AI-captured decisions and open questions" },
+    ],
+  },
+  { id: "ask", row: 2, icon: "target", title: "Understand the problem", who: "I lead · AI questions me", body: "Who has it, what hurts, and the one metric that says it's fixed.", from: ["kb"] },
   { id: "storm", row: 3, icon: "bulb", title: "Brainstorm with AI", who: "AI proposes · I decide", body: "Two or three approaches, each with its tradeoff, argued out loud.", from: ["ask"] },
   { id: "a", row: 4, mini: true, icon: "option", title: "Approach A", who: "tradeoffs", from: ["storm"] },
   { id: "b", row: 4, mini: true, pick: true, icon: "option", title: "Approach B", who: "picked · ADR written", from: ["storm"] },
@@ -66,7 +73,7 @@ export const flow: FlowNode[] = [
     body: "Tests come first: 1,400+ of them.",
   },
   { id: "ship", row: 8, icon: "rocket", title: "Ship and watch", who: "I approve · I watch", body: "Nothing merges or deploys without my sign-off. Then 5.1 s → 550 ms.", from: ["build"] },
-  { id: "keep", row: 9, icon: "wrench", title: "Maintain and improve", who: "Mine, long after", body: "Fix what drifts, keep it easy to change. What I learn goes back into the context graph and notes.", from: ["ship"], loop: "graph", loopNote: "what I learn → back into context" },
+  { id: "keep", row: 9, icon: "wrench", title: "Maintain and improve", who: "Mine, long after", body: "Fix what drifts, keep it easy to change. What I learn goes back into the knowledge base.", from: ["ship"], loop: "kb", loopNote: "what I learn → back into the knowledge base" },
 ];
 
 
@@ -77,7 +84,7 @@ const H = (slug: string, title: string, date: string): Item => ({ title, date, k
 const M = (slug: string, title: string, date: string): Item => ({ title, date, kind: "Medium", url: "https://medium.com/@mukherjeeirshit50/" + slug });
 
 export const series = [
-  { title: "Into the Prod", color: "#E9897E", ink: "#3A1410", cover: "INTO\nTHE\nPROD", coverSub: "DAY 1 — DAY 2", coverFont: "var(--font-disp), sans-serif", coverStyle: "normal", coverSize: 66, about: "Production problems I actually hit, rebuilt on camera: what broke, why, and the fix.",
+  { title: "Into the Prod", color: "#E9897E", ink: "#3A1410", cover: "INTO\nTHE\nPROD", coverSub: "DAY 1 → DAY 2", coverFont: "var(--font-disp), sans-serif", coverStyle: "normal", coverSize: 66, about: "Production problems I actually hit, rebuilt on camera: what broke, why, and the fix.",
     items: [V("y-JGVRJatLs", "Day 1: a token-bucket rate limiter for external APIs", "May 2025"), V("8_yaiQje7Oo", "Day 2: fixing event-driven systems with the outbox pattern", "Sep 2025"), H("rate-limiting-using-redis-golang-token-bucket-algorithm", "Rate limiting with Redis + Go (token bucket)", "May 2023")] },
   { title: "Go, from scratch", color: "#8FB3E8", ink: "#0E2350", cover: "Go,\nfrom\nscratch", coverSub: "GOROUTINES · gRPC", coverFont: "var(--font-serif), serif", coverStyle: "italic", coverSize: 72, about: "Concurrency, networking and storage in Go, each built from the ground up.",
     items: [H("", "Into the threads with Go: readers-writers", "Dec 2022"), H("grpc-communication-with-golang", "gRPC communication with Go", "Feb 2023"), H("loadbalancing-with-nginx-docker-and-golang", "Load balancing with NGINX, Docker and Go", "Mar 2023"), H("introduction-to-apache-kafka-and-how-to-implement-it-with-golang", "Apache Kafka with Go", "Apr 2023"), V("U66vVS5hPNE", "The ultimate guide to concurrency", "Nov 2024")] },
