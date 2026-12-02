@@ -1,0 +1,55 @@
+/*
+  Palettes. One block of tokens per palette, plus the same tokens again for the
+  "deep" bands (process, contact). Switch the whole site by changing PALETTE in
+  lib/site.ts. To add one, copy a pair of blocks and rename it.
+
+  --ground, --bone and --signal must be 6-digit hex: the canvases read them.
+    ground  page background          raise   panels, nav, folder drawer
+    bone    main text                b78/b56 secondary and tertiary text
+    line    hairlines                acc     accent fills
+    signal  accent text and glyphs   on-acc  text on an accent fill
+*/
+
+/* Pale Sage Ivory #E5E8CE + Muted Forest Sage #789575. Every other value is a shade of those two. */
+[data-palette="sage"] {
+  color-scheme: light;
+  --ground: #e5e8ce;
+  --raise: #dadec0;
+  --bone: #1c261b;
+  --b78: rgba(28, 38, 27, 0.82);
+  --b56: rgba(28, 38, 27, 0.68);
+  --line: rgba(28, 38, 27, 0.16);
+  --acc: #789575;
+  --signal: #4c6a48;
+  --on-acc: #12180f;
+  --noise: var(--noise-dark);
+  --grain: 0.2;
+}
+[data-palette="sage"] .deep {
+  --ground: #232d22;
+  --raise: #2c382a;
+  --bone: #e5e8ce;
+  --b78: rgba(229, 232, 206, 0.82);
+  --b56: rgba(229, 232, 206, 0.64);
+  --line: rgba(229, 232, 206, 0.16);
+  --signal: #a3be9e;
+}
+
+/* Steel on near-black: the earlier dark direction. */
+[data-palette="steel"] {
+  color-scheme: dark;
+  --ground: #08090a;
+  --raise: #101113;
+  --bone: #f3f3f1;
+  --b78: rgba(243, 243, 241, 0.8);
+  --b56: #9a9da3;
+  --line: rgba(255, 255, 255, 0.12);
+  --acc: #c9ced6;
+  --signal: #c9ced6;
+  --on-acc: #0a0b0d;
+  --noise: var(--noise-light);
+  --grain: 0.24;
+}
+[data-palette="steel"] .deep {
+  --ground: #111214;
+}
