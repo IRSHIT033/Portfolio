@@ -41,25 +41,25 @@ export const caps = [
   { title: "Cloud & DevOps", line: "Shipping it safely: containers, Kubernetes, CI/CD and the dashboards that tell you it worked.", tags: ["AWS", "GKE · Kubernetes", "Terraform", "GitHub Actions", "Prometheus · Grafana"], note: "From my video on canary deployments on EKS." },
 ];
 
-// idea to production. "who" says how the work splits between me and AI; "out" is what each step leaves behind
-export const steps = [
-  { name: "Understand the problem", who: "I lead · AI questions me", body: "Who has it, what hurts, and the metric that says it worked. AI plays the skeptical PM; talking to users and reading the data stays with me.", out: "3–5 lines + a metric" },
-  { name: "Write a short spec", who: "AI drafts · I edit hard", body: "Goal, what's out of scope, flows, edge cases, acceptance criteria. The page every agent gets later.", out: "1-page spec" },
-  { name: "Design", who: "AI proposes · I decide", body: "Two or three approaches with their tradeoffs. I pick one and own it: data model, APIs and how it fails, before any code.", out: "ADR" },
-  { name: "Break it down", who: "I slice", body: "Tasks that each fit in one pull request, each with its own spec and done-criteria.", out: "1 task = 1 PR" },
-  // the build branches: agents work the tasks in parallel, every branch fenced the same four ways
-  {
-    name: "Build with guardrails", who: "Agents build · I'm in the loop", body: "Agents work the tasks in parallel. Every branch runs inside the same fences, and tests come first.", out: "1,400+ tests, written first",
-    lanes: [
-      { name: "Skills", body: "Playbooks the agent loads for each kind of job" },
-      { name: "Workflows", body: "The same path every time: spec, tests, PR" },
-      { name: "Guardrails", body: "Project rules, hooks and permission limits" },
-      { name: "Human in the loop", body: "I read every diff before it moves on" },
-    ],
-  },
-  { name: "Ship and watch", who: "I approve · I watch", body: "Nothing merges or deploys without my sign-off. Then the numbers people already watch, and I own the rollback.", out: "5.1 s → 550 ms" },
-  { name: "Maintain and improve", who: "Mine, long after", body: "Fix what drifts, keep it easy to change, write down what I learned. Those notes are the context for the next problem.", out: "notes → next problem" },
+// idea to production as a graph that builds itself on scroll. "from" are the parents a node grows out of;
+// "mini" nodes are the branches (options, tasks); "who" says how the work splits between me and AI
+export type FlowNode = { id: string; row: number; title: string; who: string; body?: string; from: string[]; mini?: boolean; pick?: boolean; list?: [string, string][]; loop?: string };
+export const flow: FlowNode[] = [
+  { id: "ask", row: 0, title: "Understand the problem", who: "I lead · AI questions me", body: "Who has it, what hurts, and the metric that says it worked.", from: [] },
+  { id: "spec", row: 1, title: "Write a short spec", who: "AI drafts · I edit hard", body: "Goal, out of scope, edge cases, done-criteria. The page every agent gets.", from: ["ask"] },
+  { id: "design", row: 2, title: "Design", who: "AI proposes · I decide", body: "Data model, APIs and how it fails, before any code.", from: ["spec"] },
+  { id: "a", row: 3, mini: true, title: "Approach A", who: "tradeoffs", from: ["design"] },
+  { id: "b", row: 3, mini: true, pick: true, title: "Approach B", who: "picked · ADR written", from: ["design"] },
+  { id: "c", row: 3, mini: true, title: "Approach C", who: "tradeoffs", from: ["design"] },
+  { id: "slice", row: 4, title: "Break it down", who: "I slice", body: "Tasks that each fit in one pull request, each with done-criteria.", from: ["b"] },
+  { id: "t1", row: 5, mini: true, title: "Task 1", who: "one PR", from: ["slice"] },
+  { id: "t2", row: 5, mini: true, title: "Task 2", who: "one PR", from: ["slice"] },
+  { id: "t3", row: 5, mini: true, title: "Task 3", who: "one PR", from: ["slice"] },
+  { id: "build", row: 6, title: "Build with guardrails", who: "Agents build · I'm in the loop", from: ["t1", "t2", "t3"], list: [["Skills", "playbooks per job"], ["Workflows", "spec → tests → PR"], ["Guardrails", "rules, hooks, limits"], ["Human in the loop", "I read every diff"]], body: "Tests come first: 1,400+ of them." },
+  { id: "ship", row: 7, title: "Ship and watch", who: "I approve · I watch", body: "Nothing merges or deploys without my sign-off. Then 5.1 s → 550 ms.", from: ["build"] },
+  { id: "keep", row: 8, title: "Maintain and improve", who: "Mine, long after", body: "Fix what drifts, keep it easy to change, write down what I learned.", from: ["ship"], loop: "ask" },
 ];
+
 
 export type Item = { title: string; date: string; kind: "Video" | "Short" | "Hashnode" | "Medium"; url: string };
 const V = (id: string, title: string, date: string, short = false): Item => ({ title, date, kind: short ? "Short" : "Video", url: youtubeUrl(id, short) });
