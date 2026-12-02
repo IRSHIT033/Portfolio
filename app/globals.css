@@ -72,11 +72,11 @@ body { margin: 0; }
   @media (prefers-reduced-motion: no-preference) {
     /* each section's content rises in as it arrives, tied to the scroll; "joined" ones continue the scene before them. Only transform and opacity move, so the browser runs it off the main thread */
     .sec:not(.joined) { view-timeline: --sec block; }
-    .sec:not(.joined) > * { animation: rise linear both; animation-timeline: --sec; animation-range: entry 0% entry 70%; }
+    .sec:not(.joined) > * { animation: sec-in linear both; animation-timeline: --sec; animation-range: entry 0% entry 70%; }
   }
 }
 
-@keyframes rise { from { opacity: 0; transform: translateY(72px); } }
+@keyframes sec-in { from { opacity: 0; transform: translateY(72px); } }
 
 /* the column: hairline rails down the page, and a small square wherever a section line meets one */
 .pg::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: var(--colw); transform: translateX(-50%); border-left: 1px solid var(--line); border-right: 1px solid var(--line); pointer-events: none; z-index: 1; }
@@ -143,20 +143,56 @@ body { margin: 0; }
 @media (max-width: 760px) { .caps { grid-template-columns: 1fr; } .capc { padding: 22px 18px; } .capc .vis { aspect-ratio: auto; height: 190px; } }
 .tag { display: inline-flex; padding: 5px 10px; border: 1px solid var(--line); font-size: 13px; color: var(--b78); }
 
-/* process: steps fill and light up as the section scrolls through */
-.proc-in { position: relative; padding: 96px 0; }
-.proc-in.pinned { position: sticky; top: 0; height: 100svh; display: flex; align-items: center; padding: var(--nav-h) 0 0; }
-.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin-top: 56px; }
-.step { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 28px 24px 32px 0; border-top: 2px solid var(--line); }
-.step::before { content: ""; position: absolute; left: 0; right: 24px; top: -2px; height: 2px; background: var(--bone); transform-origin: left; transform: scaleX(var(--f, 0)); }
-.step .nm { font-size: 40px; font-weight: 500; letter-spacing: -0.03em; transition: color 200ms ease; }
-.step .ex, .step p { opacity: 0.5; transition: opacity 300ms ease; }
-.step.on .ex, .step.on p { opacity: 1; }
-.step.on .nm { color: var(--signal); }
-.pbgbox { position: absolute; inset: 0 auto; left: calc(50% - var(--colw) / 2); width: var(--colw); overflow: hidden; }
-.pbg { position: absolute; inset: -6%; background: url(/thumbs/U66vVS5hPNE.jpg) center / cover; opacity: 0.45; filter: blur(4px) brightness(0.5) grayscale(1); animation: pan 26s ease-in-out infinite alternate; }
-@keyframes pan { from { transform: scale(1.05) translate(-1.5%, -1%); } to { transform: scale(1.14) translate(1.5%, 1%); } }
-@media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+/* process: small boxes on one wire. The lit part of the wire grows with the scroll, a stream flows down it,
+   and each box pops up off the wire when the stream reaches its node */
+.flow { --gap: 112px; position: relative; }
+.wire { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--line); }
+.wire .lit { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; background: color-mix(in srgb, var(--signal) 30%, transparent); }
+.wire .stream { position: absolute; left: 0; right: 0; top: -24px; bottom: 0; background: repeating-linear-gradient(to bottom, var(--signal) 0 8px, transparent 8px 24px); animation: stream 700ms linear infinite; }
+@keyframes stream { to { transform: translateY(24px); } }
+/* the stream's head */
+.wire .lit::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 10px; height: 10px; margin: 0 0 -5px -5px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 25%, transparent), 0 0 18px var(--signal); }
+.wire .lit { overflow: visible; }
+.wire .lit .stream { clip-path: inset(24px 0 0); }
+.boxes { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gap); row-gap: 20px; margin: 0; padding: 0; list-style: none; }
+/* a zigzag down the wire: each box spans two rows, so its neighbour on the other side starts halfway down it */
+.box, .fhead { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 16px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bone) 4%, var(--ground)); opacity: 0; transform: translateY(16px) scale(0.94); transform-origin: right 30px; transition: opacity 260ms ease 90ms, transform 520ms cubic-bezier(0.34, 1.3, 0.64, 1) 90ms, border-color 300ms ease; }
+.box { grid-row: var(--row); }
+.box.l { grid-column: 1; }
+.box.r { grid-column: 2; transform-origin: left 30px; }
+.box.on, .fork.on .fhead { opacity: 1; transform: none; border-color: color-mix(in srgb, var(--signal) 45%, var(--line)); }
+/* the stub from the wire to the box, and the node on the wire */
+.box::before { content: ""; position: absolute; top: 29px; width: calc(var(--gap) / 2); height: 2px; background: var(--signal); transform: scaleX(0); transition: transform 200ms var(--ease-out); }
+.box::after { content: ""; position: absolute; top: 25px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); background: var(--ground); transition: border-color 200ms ease, background-color 200ms ease; }
+.box.l::before { left: 100%; transform-origin: right; }
+.box.r::before { right: 100%; transform-origin: left; }
+.box.l::after { left: calc(100% + var(--gap) / 2 - 5px); }
+.box.r::after { right: calc(100% + var(--gap) / 2 - 5px); }
+.box.on::before { transform: scaleX(1); }
+.box.on::after { border-color: var(--signal); background: var(--signal); }
+/* a branching step: its head sits on the wire, the wire splits into parallel lanes, each with its own stream
+   and note, and they merge back before the next step. Each piece draws in turn once the stream arrives */
+.fork { grid-column: 1 / -1; grid-row: var(--row); display: flex; flex-direction: column; align-items: center; margin: 28px 0; }
+.fhead { width: min(440px, 100%); transform-origin: center top; text-align: left; }
+.lanes { --t: 2px; position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; width: 100%; margin-top: 28px; padding: 40px 0; background: var(--ground); }
+/* the split and the merge: a bar across the lane centres, drawn out from the middle */
+.lanes::before, .lanes::after { content: ""; position: absolute; left: calc((100% - 48px) / 8); right: calc((100% - 48px) / 8); height: var(--t); background: var(--signal); transform: scaleX(0); transition: transform 300ms var(--ease-out); }
+.lanes::before { top: 0; transition-delay: 150ms; }
+.lanes::after { bottom: 0; transition-delay: 0ms; }
+.fork.on .lanes::before { transform: scaleX(1); transition-delay: 250ms; }
+.fork.on .lanes::after { transform: scaleX(1); transition-delay: 1100ms; }
+.branch { position: relative; display: flex; justify-content: center; }
+.branch .lw { position: absolute; left: 50%; top: -40px; bottom: -40px; width: var(--t); margin-left: -1px; overflow: hidden; background: color-mix(in srgb, var(--signal) 30%, transparent); transform: scaleY(0); transform-origin: top; transition: transform 600ms var(--ease-io); }
+.branch .lw .stream { animation-duration: calc(600ms + var(--k) * 130ms); }
+.fork.on .branch .lw { transform: scaleY(1); transition-delay: calc(500ms + var(--k) * 70ms); }
+.chip { position: relative; width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--signal) 40%, var(--line)); border-radius: 10px; background: var(--ground); opacity: 0; transform: scale(0.9); transition: opacity 220ms ease, transform 460ms cubic-bezier(0.34, 1.3, 0.64, 1); }
+.chip .data { color: var(--signal); font-size: 12px; }
+.fork.on .chip { opacity: 1; transform: none; transition-delay: calc(700ms + var(--k) * 90ms); }
+.fork .out { margin-top: 28px; padding: 6px 12px; border: 1px dashed var(--line); border-radius: 999px; background: var(--ground); opacity: 0; transition: opacity 300ms ease; }
+.fork.on .out { opacity: 1; transition-delay: 1300ms; }
+.box .nm, .fhead .nm { font-size: 26px; font-weight: 500; letter-spacing: -0.025em; line-height: 1.1; }
+.box .out, .fhead + .lanes + .out { color: var(--signal); font-size: 12px; }
+.box .out { margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--signal); font-size: 12px; }
 
 /* series: a looping shelf of folders. The front one opens where it stands */
 .rail { --hinge: 0px; --ow: 290px; --oh: 360px; container-type: inline-size; position: relative; flex: 1 1 auto; min-width: 0; height: 400px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: height 750ms var(--ease-io); }
@@ -231,9 +267,20 @@ body { margin: 0; }
   .h2 { font-size: clamp(36px, 10vw, 44px); }
   .titles { font-size: clamp(40px, 13vw, 64px); margin-top: 16px; }
   .stage { height: 280px; margin-top: 4px; }
-  .steps { grid-template-columns: 1fr; margin-top: 36px; }
-  .step { padding-right: 0; }
-  .step::before { right: 0; }
+  /* phones: one column, the wire runs down the left edge */
+  .flow { --gap: 36px; }
+  .wire { left: 11px; }
+  .boxes { grid-template-columns: 1fr; padding-left: var(--gap); row-gap: 16px; }
+  .box.l, .box.r, .fork { grid-column: 1; grid-row: auto; }
+  .box.l, .box.r { transform-origin: left 30px; }
+  .box.l::before, .box.r::before { left: auto; right: 100%; width: calc(var(--gap) - 12px); transform-origin: left; }
+  .box.l::after, .box.r::after { left: auto; right: calc(100% + var(--gap) - 17px); }
+  /* the branches stack two by two; the split and merge bars would not line up, so the lanes just pop */
+  .fork { align-items: stretch; margin: 8px 0; }
+  .fhead { width: 100%; }
+  .lanes { grid-template-columns: 1fr 1fr; gap: 10px; padding: 16px 0; margin-top: 16px; background: none; }
+  .lanes::before, .lanes::after, .branch .lw { display: none; }
+  .fork .out { align-self: flex-start; margin-top: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

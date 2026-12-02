@@ -1,42 +1,81 @@
 "use client";
 
-import { useMotionValueEvent, useScroll } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useRef, useState } from "react";
 
-import { usePinned } from "@/components/ui/use-pinned";
 import { steps } from "@/lib/content";
 import { pad } from "@/lib/site";
 
-// Beat 4: the scene holds the screen while scrolling fills the four steps, one after another.
-// Without the pin (phones, short windows, reduced motion) they fill as the section passes.
+const HEAD = 0.72; // the stream's head sits at this height of the window
+const NODE = 30; // where a box's wire joins it, from its top
+
+// grid rows for the zigzag: each box spans two rows and the next starts halfway down it on the other side.
+// A branching step takes the full width below the box before it, and the zigzag starts again under it
+const rows: string[] = [], sides: boolean[] = [];
+for (let i = 0, r = 1, side = false; i < steps.length; i++) {
+  if (steps[i].lanes) { rows.push(`${r + 1} / span 1`); sides.push(false); r += 2; side = false; continue; }
+  rows.push(`${r} / span 2`); sides.push(side); r += 1; side = !side;
+}
+
+// Beat 4: idea to production as small boxes on one wire. A stream runs down the wire as you scroll,
+// and each box pops up when the stream reaches it. It runs backwards on the way up.
 export function Process() {
-  const sec = useRef<HTMLElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
-  const pinned = usePinned();
-  const [step, setStep] = useState(0);
-  const { scrollYProgress } = useScroll(pinned ? { target: sec, offset: ["start start", "end end"] } : { target: grid, offset: ["start 85%", "end 45%"] });
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const at = Math.min(3.999, Math.max(0, v * 4.3 - 0.15)); // a beat of stillness at each end
-    setStep(Math.floor(at));
-    grid.current?.style.setProperty("--fill", (at % 1).toFixed(3)); // no re-render per scroll frame
+  const flow = useRef<HTMLDivElement>(null);
+  const boxes = useRef<(HTMLLIElement | null)[]>([]);
+  const still = useReducedMotion();
+  const [lit, setLit] = useState(0);
+  const { scrollYProgress } = useScroll({ target: flow, offset: [`start ${HEAD * 100}%`, `end ${HEAD * 100}%`] });
+  const p = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: 0.0005 }); // a fast scroll glides
+  const height = useTransform(p, (v) => `${(v * 100).toFixed(2)}%`);
+  useMotionValueEvent(p, "change", (v) => {
+    const h = flow.current?.offsetHeight ?? 0;
+    setLit(boxes.current.filter((b) => b && b.offsetTop + NODE <= v * h + 1).length); // React hears only when a box pops
   });
+  const on = still ? steps.length : lit;
 
   return (
-    <section id="process" ref={sec} className="sec deep" style={pinned ? { height: "300vh" } : undefined}>
-      <div className={"proc-in" + (pinned ? " pinned" : "")}>
-        <div className="pbgbox" aria-hidden="true"><div className="pbg" /></div>
-        <div className="wrap relative z-[1] w-full">
-          <h2 className="disp h2">How I solve <span className="serif">problems</span></h2>
-          <div ref={grid} className="steps">
-            {steps.map((s, i) => (
-              <div key={s.name} className={"step" + (i <= step ? " on" : "")} style={{ "--f": i < step ? 1 : i === step ? "var(--fill, 0)" : 0 } as React.CSSProperties}>
-                <span className="data t56">{pad(i + 1)}</span>
-                <span className="disp nm">{s.name}</span>
-                <p className="t78 m-0 max-w-[300px]">{s.body}</p>
-                <span className="ex data mt-1.5">{s.proof}</span>
-              </div>
-            ))}
-          </div>
+    <section id="process" className="sec deep pt-24 pb-28 max-sm:pt-16 max-sm:pb-20">
+      <div className="wrap">
+        <h2 className="disp h2">How I <span className="serif">own the work</span></h2>
+        <p className="t78 m-0 mt-5 max-w-[560px] text-[19px] leading-[1.45]">From idea to production. AI helps at every step; the ownership never leaves me.</p>
+        <div ref={flow} className="flow mt-16 max-sm:mt-10">
+          <span className="wire" aria-hidden="true">
+            <motion.span className="lit" style={{ height: still ? "100%" : height }}><span className="stream" /></motion.span>
+          </span>
+          <ol className="boxes">
+            {steps.map((s, i) => {
+              const ref = (el: HTMLLIElement | null) => { boxes.current[i] = el; };
+              const head = (
+                <>
+                  <span className="data t56 flex justify-between gap-3 text-[11px]"><span>{pad(i + 1)}</span><span>{s.who}</span></span>
+                  <span className="disp nm">{s.name}</span>
+                  <p className="t78 m-0 text-[15px] leading-[1.5]">{s.body}</p>
+                </>
+              );
+              const row = { "--row": rows[i] } as React.CSSProperties;
+              // a step with lanes branches the wire into parallel streams, then merges them back
+              if (s.lanes) return (
+                <li key={s.name} ref={ref} className={"fork" + (i < on ? " on" : "")} style={row}>
+                  <div className="fhead">{head}</div>
+                  <div className="lanes">
+                    {s.lanes.map((l, k) => (
+                      <div key={l.name} className="branch" style={{ "--k": k } as React.CSSProperties}>
+                        <span className="lw" aria-hidden="true"><span className="stream" /></span>
+                        <div className="chip"><span className="data">{l.name}</span><span className="t78 text-[13px] leading-[1.4]">{l.body}</span></div>
+                      </div>
+                    ))}
+                  </div>
+                  <span className="data out">→ {s.out}</span>
+                </li>
+              );
+              return (
+                <li key={s.name} ref={ref} className={"box " + (sides[i] ? "r" : "l") + (i < on ? " on" : "")} style={row}>
+                  {head}
+                  <span className="data out">→ {s.out}</span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </div>
     </section>

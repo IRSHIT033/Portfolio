@@ -41,11 +41,24 @@ export const caps = [
   { title: "Cloud & DevOps", line: "Shipping it safely: containers, Kubernetes, CI/CD and the dashboards that tell you it worked.", tags: ["AWS", "GKE · Kubernetes", "Terraform", "GitHub Actions", "Prometheus · Grafana"], note: "From my video on canary deployments on EKS." },
 ];
 
+// idea to production. "who" says how the work splits between me and AI; "out" is what each step leaves behind
 export const steps = [
-  { name: "Understand", body: "Say the problem in plain words. Read the code and the data before trusting the ticket.", proof: "\"downtime\" was 71% healthy idle chargers" },
-  { name: "Measure", body: "Query plans, traces, p95s, payload sizes. A number to beat, so the fix is provable.", proof: "7 requests · 5.1 s · 438 KB" },
-  { name: "Build", body: "The smallest change that moves the number. Indexes before caches, caches before rewrites.", proof: "1,400+ tests, written first" },
-  { name: "Prove", body: "Before and after, in production, on dashboards people already watch. Then write it up.", proof: "5.1 s → 550 ms · 11× smaller" },
+  { name: "Understand the problem", who: "I lead · AI questions me", body: "Who has it, what hurts, and the metric that says it worked. AI plays the skeptical PM; talking to users and reading the data stays with me.", out: "3–5 lines + a metric" },
+  { name: "Write a short spec", who: "AI drafts · I edit hard", body: "Goal, what's out of scope, flows, edge cases, acceptance criteria. The page every agent gets later.", out: "1-page spec" },
+  { name: "Design", who: "AI proposes · I decide", body: "Two or three approaches with their tradeoffs. I pick one and own it: data model, APIs and how it fails, before any code.", out: "ADR" },
+  { name: "Break it down", who: "I slice", body: "Tasks that each fit in one pull request, each with its own spec and done-criteria.", out: "1 task = 1 PR" },
+  // the build branches: agents work the tasks in parallel, every branch fenced the same four ways
+  {
+    name: "Build with guardrails", who: "Agents build · I'm in the loop", body: "Agents work the tasks in parallel. Every branch runs inside the same fences, and tests come first.", out: "1,400+ tests, written first",
+    lanes: [
+      { name: "Skills", body: "Playbooks the agent loads for each kind of job" },
+      { name: "Workflows", body: "The same path every time: spec, tests, PR" },
+      { name: "Guardrails", body: "Project rules, hooks and permission limits" },
+      { name: "Human in the loop", body: "I read every diff before it moves on" },
+    ],
+  },
+  { name: "Ship and watch", who: "I approve · I watch", body: "Nothing merges or deploys without my sign-off. Then the numbers people already watch, and I own the rollback.", out: "5.1 s → 550 ms" },
+  { name: "Maintain and improve", who: "Mine, long after", body: "Fix what drifts, keep it easy to change, write down what I learned. Those notes are the context for the next problem.", out: "notes → next problem" },
 ];
 
 export type Item = { title: string; date: string; kind: "Video" | "Short" | "Hashnode" | "Medium"; url: string };
