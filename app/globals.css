@@ -123,7 +123,7 @@ body { margin: 0; }
 .works-in.pinned { position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; padding: 0; }
 .titles { height: 1em; overflow: hidden; line-height: 1em; margin-top: 20px; text-align: center; color: var(--signal); font-size: clamp(56px, min(9.5vw, 16vh), 140px); font-weight: 500; letter-spacing: -0.05em; }
 .titles span { display: block; height: 1em; line-height: 1em; white-space: nowrap; transition: transform 750ms var(--ease-io); }
-.stage { position: relative; max-width: var(--col); height: clamp(260px, 40vh, 330px); margin: -36px auto 0; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
+.stage { position: relative; width: 100%; max-width: var(--col); height: clamp(260px, 40vh, 330px); margin: -36px auto 0; overflow-x: clip; perspective: 1300px; touch-action: pan-y; }
 .card { --cw: min(460px, 84vw); position: absolute; left: 50%; top: 20px; width: var(--cw); height: calc(100% - 40px); margin-left: calc(var(--cw) / -2); overflow: hidden; border-radius: 10px; will-change: transform; outline: 1px solid var(--line); box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.45); }
 .stage.ease .card { transition: transform 750ms var(--ease-io), opacity 300ms ease; }
 .card img { width: 100%; height: 100%; object-fit: cover; }
@@ -157,52 +157,44 @@ body { margin: 0; }
 @keyframes pan { from { transform: scale(1.05) translate(-1.5%, -1%); } to { transform: scale(1.14) translate(1.5%, 1%); } }
 @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
 
-/* series */
-.rail { position: relative; flex: 1 1 auto; min-width: 0; height: 400px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
-.slot { position: absolute; left: 0; bottom: 24px; width: 290px; height: 360px; transform-origin: left bottom; transition: transform 750ms var(--ease-io), opacity 400ms ease; }
+/* series: a looping shelf of folders. The front one opens where it stands */
+.rail { --hinge: 0px; --ow: 290px; --oh: 360px; container-type: inline-size; position: relative; flex: 1 1 auto; min-width: 0; height: 400px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; transition: height 750ms var(--ease-io); }
+/* opened, the folder grows and steps right by its own width, so the cover has room to swing open to its left */
+.rail.open { --ow: min(440px, 50cqw); --oh: 470px; --hinge: var(--ow); height: calc(var(--oh) + 24px); cursor: default; }
 .rail.drag .slot { transition: none; }
-.folder { position: absolute; inset: 0; display: block; width: 100%; height: 100%; text-align: left; }
-.folder .back { position: absolute; inset: 0 18px 0 0; border-radius: 4px 12px 12px 4px; filter: brightness(0.78); }
-.folder .tab { position: absolute; right: 0; top: 34px; width: 30px; height: 72px; border-radius: 0 10px 10px 0; filter: brightness(0.78); }
-.folder .sheet { position: absolute; left: 18px; right: 34px; top: 12px; bottom: 16px; background: #f7f4ef; border-radius: 2px; padding: 18px 16px; display: flex; flex-direction: column; gap: 8px; color: #111; font-size: 13px; line-height: 1.3; transition: transform 450ms var(--ease-out); }
-.folder .cover { position: absolute; inset: 0 18px 0 0; border-radius: 4px 12px 12px 4px; overflow: hidden; padding: 22px 20px; display: flex; flex-direction: column; justify-content: space-between; transform-origin: left center; transition: transform 450ms var(--ease-out); box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.7); }
-@media (hover: hover) and (pointer: fine) {
-  .slot.cur .folder:hover .cover { transform: perspective(1200px) rotateY(-24deg); }
-  .slot.cur .folder:hover .s1 { transform: translate(10px, -14px) rotate(3deg); }
-  .slot.cur .folder:hover .s2 { transform: translate(4px, -6px) rotate(1deg); }
-}
-.slot.cur .folder:focus-visible .cover { transform: perspective(1200px) rotateY(-24deg); }
-/* an opened folder. Closed, it sits where the shelf's front folder was; opening, the cover swings left on its hinge
-   while the back slides over, so the paper with every link ends up beside the inside of the cover */
-.book { --h: 480px; position: relative; height: var(--h); perspective: 2400px; transform: translateX(-50%) scale(0.8); transform-origin: 50% 100%; transition: transform 900ms var(--ease-io); }
-.book.open { transform: none; }
-.book .leaf { position: absolute; top: 0; bottom: 0; left: 50%; width: 50%; }
-.book .back { border-radius: 3px 14px 14px 3px; background: color-mix(in srgb, var(--c) 82%, #000); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, 0.6); }
-.book .back::after { content: ""; position: absolute; right: -22px; top: 48px; width: 26px; height: 84px; border-radius: 0 10px 10px 0; background: inherit; }
+.slot { position: absolute; left: 0; bottom: 0; width: 290px; height: 360px; transform-origin: left bottom; perspective: 2200px; transition: transform 750ms var(--ease-io), opacity 400ms ease, width 750ms var(--ease-io), height 750ms var(--ease-io); }
+.slot.open { width: var(--ow); height: var(--oh); }
+.slot .back, .slot .tab { position: absolute; background: var(--c); filter: brightness(0.78); }
+.slot .back { inset: 0 18px 0 0; border-radius: 4px 12px 12px 4px; box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.55); }
+.slot .tab { right: 0; top: 34px; width: 30px; height: 72px; border-radius: 0 10px 10px 0; }
 /* the paper is always paper, whatever the palette */
-.book .paper { --bone: #1b1a17; --b56: rgba(27, 26, 23, 0.6); --line: rgba(27, 26, 23, 0.14); position: absolute; inset: 16px 18px 16px 12px; overflow-y: auto; overscroll-behavior: contain; padding: 22px 24px 10px; border-radius: 2px; background: #f7f4ef; color: var(--bone); transform: translateY(10px); transition: transform 700ms 250ms var(--ease-out); }
-.book.open .paper { transform: none; }
-.book .paper .ph { display: none; }
-.book:not(.open) .paper .item { opacity: 0; }
-.book.open .paper .item { animation: det 420ms var(--ease-out) both; }
-.book .paper .item:last-child { border-bottom: 0; }
-.book .cover { transform-origin: left center; transform-style: preserve-3d; transition: transform 900ms var(--ease-io); z-index: 2; }
-.book.open .cover { transform: rotateY(-180deg); }
-.book .face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 28px 26px; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--c); color: var(--ink); }
-.book .front { border-radius: 3px 14px 14px 3px; box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.7); }
-.book .inner { justify-content: flex-start; transform: rotateY(180deg); border-radius: 14px 3px 3px 14px; background: color-mix(in srgb, var(--c) 92%, #fff); }
-.book .shut { position: absolute; left: 26px; bottom: 22px; z-index: 3; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
-.book.open .shut { opacity: 0.85; pointer-events: auto; transition-delay: 600ms; }
-.book.open .shut:hover { opacity: 1; }
-/* phones: the cover swings open like a door and the paper takes the width, with the title on it */
+.slot .sheet { --bone: #1b1a17; --b56: rgba(27, 26, 23, 0.6); --line: rgba(27, 26, 23, 0.14); position: absolute; left: 14px; right: 32px; top: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 8px; padding: 18px 16px; border-radius: 2px; background: #f7f4ef; color: var(--bone); font-size: 13px; line-height: 1.3; transition: transform 600ms var(--ease-out), opacity 300ms ease; }
+.slot.open .s2 { opacity: 0; }
+.slot.open .s1 { gap: 0; padding: 12px 20px 8px; overflow-y: auto; overscroll-behavior: contain; transform: translateY(-14px); transition-delay: 350ms; box-shadow: 0 18px 30px -24px rgba(0, 0, 0, 0.45); }
+.slot.open .s1 .item { animation: det 420ms var(--ease-out) both; }
+.slot.open .s1 .item:last-child { border-bottom: 0; }
+.slot .shut { align-self: flex-start; min-height: 40px; color: var(--bone); text-decoration: underline; text-underline-offset: 4px; }
+/* the cover: two faces on one hinge */
+.slot .cover { position: absolute; inset: 0 18px 0 0; transform-origin: left center; transform-style: preserve-3d; transition: transform 900ms var(--ease-io); z-index: 2; }
+.slot .face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 22px 20px; overflow: hidden; background: var(--c); color: var(--ink); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.slot .front { border-radius: 4px 12px 12px 4px; box-shadow: 0 24px 40px -24px rgba(0, 0, 0, 0.7); }
+.slot .inner { justify-content: flex-start; transform: rotateY(180deg); border-radius: 12px 4px 4px 12px; background: color-mix(in srgb, var(--c) 90%, #fff); }
+.slot.open .cover { transform: rotateY(-180deg); }
+.slot .hit { position: absolute; inset: 0; z-index: 3; border-radius: 4px 12px 12px 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .slot.cur:not(.open):hover .cover { transform: rotateY(-24deg); }
+  .slot.cur:not(.open):hover .s1 { transform: translate(10px, -14px) rotate(3deg); }
+  .slot.cur:not(.open):hover .s2 { transform: translate(4px, -6px) rotate(1deg); }
+}
+.slot.cur:has(.hit:focus-visible) .cover { transform: rotateY(-24deg); }
+/* phones: no room beside it, so the folder takes the width and the cover swings open like a door */
 @media (max-width: 760px) {
-  .book { --h: 560px; transform: none; perspective: 1400px; }
-  .book .leaf { left: 0; width: calc(100% - 20px); }
-  .book.open .cover { transform: rotateY(-108deg); }
-  .book .inner { display: none; }
-  .book .paper .ph { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-  .book { margin-bottom: 56px; }
-  .book .shut { left: 0; top: calc(100% + 8px); bottom: auto; color: var(--bone); }
+  .rail { height: 380px; }
+  .rail.open { --ow: 100cqw; --oh: 540px; --hinge: 0px; }
+  .slot.open .cover { transform: rotateY(-112deg); }
+  .slot.open .tab { display: none; }
+  .slot.open .back { right: 0; }
+  .slot.open .s1 { right: 14px; }
 }
 .item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .item .go { transition: transform 200ms var(--ease-out); }
