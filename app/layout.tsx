@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { PALETTE } from "@/lib/site";
 
 import "./globals.css";
@@ -17,9 +18,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-palette={PALETTE} data-scroll-behavior="smooth" className={`${disp.variable} ${sans.variable} ${mono.variable} ${serif.variable}`}>
+    <html lang="en" data-palette={PALETTE} className={`${disp.variable} ${sans.variable} ${mono.variable} ${serif.variable}`}>
       {/* browser extensions add attributes to <body> before React hydrates */}
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning><SmoothScroll />{children}</body>
     </html>
   );
 }

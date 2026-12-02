@@ -3,6 +3,7 @@
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
+import { scrollPage } from "@/components/smooth-scroll";
 import { arrowKeys, Stepper } from "@/components/ui/stepper";
 import { works } from "@/lib/content";
 import { clamp, pad } from "@/lib/site";
@@ -34,7 +35,7 @@ export function Works() {
     const el = ref.current;
     if (!pinned || !el) return setPos(target);
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + (target / (N - 1)) * (el.offsetHeight - window.innerHeight), behavior: "smooth" });
+    scrollPage(top + (target / (N - 1)) * (el.offsetHeight - window.innerHeight));
   };
   // a sideways swipe or drag on the cards steps the carousel
   const swipe = useRef<number | null>(null);

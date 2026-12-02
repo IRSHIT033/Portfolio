@@ -7,6 +7,7 @@ import { series, type Item } from "@/lib/content";
 import { clamp, pad } from "@/lib/site";
 
 const N = series.length;
+const SWING = 900; // ms, matches .book transitions in globals.css
 const isVideo = (it: Item) => it.kind === "Video" || it.kind === "Short";
 const count = (items: Item[]) => {
   const v = items.filter(isVideo).length, p = items.length - v;
@@ -16,7 +17,8 @@ const count = (items: Item[]) => {
 // A shelf of closed folders. Clicking one opens it in place, and everything in the series is inside.
 export function Series() {
   const [cur, setCur] = useState(0);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); // the opened folder is on the page
+  const [unfolded, setUnfolded] = useState(false); // its cover has swung open
   const [dx, setDx] = useState(0);
   const drag = useRef<{ x: number; moved: number } | null>(null);
   const swallow = useRef(false); // a drag must not also count as a click on the folder
@@ -26,10 +28,17 @@ export function Series() {
 
   // focus follows the folder: into it when it opens, back to the shelf when it closes
   useEffect(() => {
-    if (open) close.current?.focus();
-    else if (wasOpen.current) shelf.current?.focus();
-    wasOpen.current = open;
+    if (!open) { if (wasOpen.current) shelf.current?.focus({ preventScroll: true }); return; }
+    wasOpen.current = true;
+    close.current?.focus({ preventScroll: true });
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setUnfolded(true))); // paint it closed first, then swing
+    return () => cancelAnimationFrame(id);
   }, [open]);
+  const shut = () => {
+    setUnfolded(false);
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => setOpen(false), still ? 0 : SWING);
+  };
 
   const go = (i: number) => { setCur(clamp(i, 0, N - 1)); setDx(0); };
   const end = () => {
@@ -41,35 +50,48 @@ export function Series() {
   const s = series[cur];
 
   return (
-    <section id="series" className="sec bg-[var(--raise)] pt-[72px] pb-20">
+    <section id="series" className="sec band raise pt-[72px] pb-20">
       <div className="wrap flex items-center justify-between gap-4">
         <h2 className="disp h2">Series <span className="serif">to binge</span></h2>
         <Stepper index={cur} count={N} onGo={go} noun="series" />
       </div>
       <div className="wrap mt-10">
         {open ? (
-          <div key={cur} className="openf" style={{ background: s.color, color: s.ink }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); else arrowKeys(cur, go)(e); }}>
-            <div className="inside">
-              <span className="data flex justify-between text-[12px] opacity-75"><span>{s.coverSub}</span><span>{pad(cur + 1)} / {pad(N)}</span></span>
-              <h3 className="m-0 whitespace-pre-line font-bold leading-[0.92] tracking-[-0.03em]" style={{ fontSize: s.coverSize * 0.8, fontFamily: s.coverFont, fontStyle: s.coverStyle }}>{s.cover}</h3>
-              <p className="m-0 text-[16px] leading-[1.45] opacity-85">{s.about}</p>
-              <button ref={close} className="shut data mt-auto self-start text-[13px]" onClick={() => setOpen(false)}>← Back to all folders</button>
-            </div>
-            <div className="paper">
-              <span className="data t56 text-[12px]">{s.title} · {count(s.items)}</span>
-              <div className="mt-3" style={{ borderTop: "1px solid var(--line)" }}>
-                {s.items.map((it, k) => (
-                  <a key={it.url + k} className="item" href={it.url} target="_blank" rel="noopener" style={{ animationDelay: `${120 + k * 45}ms` }}>
-                    <span className="data t56">{pad(k + 1)}</span>
-                    <span className="flex min-w-0 flex-col gap-0.5"><span className="text-[15px] leading-[1.3]">{it.title}</span><span className="t56 text-[13px]">{it.kind} · {it.date}</span></span>
-                    <span className="go t56" aria-hidden="true">↗</span>
-                  </a>
-                ))}
+          <div key="book" className={"book" + (unfolded ? " open" : "")} style={{ "--c": s.color, "--ink": s.ink } as React.CSSProperties} onKeyDown={(e) => { if (e.key === "Escape") shut(); else arrowKeys(cur, go)(e); }}>
+            <div className="leaf back">
+              <div className="paper" data-lenis-prevent>
+                <div className="ph">
+                  <h3 className="disp m-0 text-[28px] font-medium tracking-[-0.03em]">{s.title}</h3>
+                  <p className="t78 m-0 text-[15px]">{s.about}</p>
+                </div>
+                <span className="data t56 text-[12px]">{s.title} · {count(s.items)}</span>
+                <div key={cur} className="mt-3" style={{ borderTop: "1px solid var(--line)" }}>
+                  {s.items.map((it, k) => (
+                    <a key={it.url + k} className="item" href={it.url} target="_blank" rel="noopener" style={{ animationDelay: `${380 + k * 45}ms` }}>
+                      <span className="data t56">{pad(k + 1)}</span>
+                      <span className="flex min-w-0 flex-col gap-0.5"><span className="text-[15px] leading-[1.3]">{it.title}</span><span className="t56 text-[13px]">{it.kind} · {it.date}</span></span>
+                      <span className="go t56" aria-hidden="true">↗</span>
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
+            <div className="leaf cover">
+              <div className="face front" aria-hidden="true">
+                <span className="whitespace-pre-line font-bold leading-[0.92] tracking-[-0.03em]" style={{ fontSize: s.coverSize * 1.15, fontFamily: s.coverFont, fontStyle: s.coverStyle }}>{s.cover}</span>
+                <span className="data flex justify-between text-[12px] opacity-80"><span>{s.coverSub}</span><span>{pad(cur + 1)}</span></span>
+              </div>
+              <div className="face inner">
+                <span className="data flex justify-between text-[12px] opacity-75"><span>{s.coverSub}</span><span>{pad(cur + 1)} / {pad(N)}</span></span>
+                <h3 className="m-0 whitespace-pre-line font-bold leading-[0.92] tracking-[-0.03em]" style={{ fontSize: s.coverSize * 0.8, fontFamily: s.coverFont, fontStyle: s.coverStyle }}>{s.cover}</h3>
+                <p className="m-0 text-[16px] leading-[1.45] opacity-85">{s.about}</p>
+              </div>
+            </div>
+            <button ref={close} className="shut data" onClick={shut}>← Back to all folders</button>
           </div>
         ) : (
           <div
+            key="shelf"
             ref={shelf}
             className={"rail w-full" + (drag.current && dx ? " drag" : "")}
             tabIndex={0}

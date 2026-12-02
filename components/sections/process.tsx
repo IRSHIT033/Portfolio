@@ -19,7 +19,7 @@ export function Process() {
 
   return (
     <section id="process" className="sec deep py-24">
-      <div className="pbg" aria-hidden="true" />
+      <div className="pbgbox" aria-hidden="true"><div className="pbg" /></div>
       <div className="wrap relative z-[1]">
         <h2 className="disp h2">How I solve <span className="serif">problems</span></h2>
         <div ref={grid} className="steps">

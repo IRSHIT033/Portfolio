@@ -23,7 +23,7 @@ export function Contact() {
       <div ref={hands} className="hands -mt-2" role="img" aria-label="Two hands reaching for each other, drawn in ASCII. They close as you reach the end of the page until the fingertips touch and glow.">
         <Hands progress={scrollYProgress} onTouch={setTouch} />
       </div>
-      <div className="wrap wide relative z-[1] flex flex-col items-center gap-5 text-center">
+      <div className="wrap relative z-[1] flex flex-col items-center gap-5 text-center">
         <span className="t78 inline-flex items-center gap-2.5" aria-live="polite"><span className={"dot" + (touch ? " on" : "")} />{touch ? "Connected. Say hi." : "Connecting…"}</span>
         <div className="flex flex-wrap items-center justify-center gap-x-[26px] gap-y-1">
           {contact.bookingUrl && <a className="cta" href={contact.bookingUrl} target="_blank" rel="noopener">Book a 20-min call</a>}
